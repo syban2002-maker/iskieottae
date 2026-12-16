@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공정 흐름도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 원본 공정도 그대로 — 흑백, 정확한 선, 군더더기 없음
+   IDEA: 인쇄된 공정 흐름도 한 장, 박스 하나하나가 세부 도면으로 들어가는 문
+   PICTURE: 원본과 같은 좌표의 SVG 공정도 (클릭 가능) + 공정별 세부 flowchart 이미지
+   COLOUR and TYPE: 흰 바탕·검은 선, 나눔명조
+   LAYOUT: 상단 제목 → 전체 흐름도 / 세부 페이지는 공정 목록 + flowchart */
+:root{color-scheme:light dark;--back:light-dark(#c2410c,#fb923c);--bg:light-dark(#fff,#141414);--ink:light-dark(#111,#ececec);--mute:light-dark(#555,#a8a8a8);--hov:light-dark(#efefef,#2a2a2a);--line:light-dark(#d6d6d6,#3a3a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nanum Myeongjo",serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1600px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,14px)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;margin-bottom:18px}
+.head h1{margin:0;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.1}
+.head p{margin:0;color:var(--mute);font-size:15px}
+.board{overflow-x:auto;padding-bottom:6px}
+.board svg{display:block;width:100%;min-width:1040px;height:auto;color:var(--ink)}
+svg text{font-family:"Nanum Myeongjo",serif;fill:var(--ink)}
+.col{fill:none;stroke:var(--ink);stroke-width:3}
+.box{fill:var(--bg);stroke:var(--ink);stroke-width:2.5;transition:fill .15s}
+.box.d,.cbar{stroke-dasharray:9 7}
+.cbar{fill:none;stroke:var(--ink);stroke-width:2.5}
+.e{fill:none;stroke:var(--ink);stroke-width:2.5}
+.e.d{stroke-dasharray:9 7}
+.step{cursor:pointer;outline:none}
+.step:hover .box,.step:focus-visible .box{fill:var(--hov)}
+.step:focus-visible .box{stroke-width:5}
+.chit{fill:transparent;rx:6;transition:fill .15s}
+.step:hover .chit,.step:focus-visible .chit{fill:var(--hov)}
+.hint{margin:12px 0 0;color:var(--mute);font-size:14px}
+.heat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--ink);font-size:15px}
+.heat #heatKey{display:inline-flex;flex-wrap:wrap;gap:6px 14px}
+.hk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hbasis{color:var(--mute);font-size:14px;flex:1 1 260px}
+.heat a{white-space:nowrap}
+.heat button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
+.heat button:hover{background:var(--hov)}
+.hb{display:inline-block;padding:1px 9px;border:2px solid var(--back);font-size:13px;font-weight:800;white-space:nowrap;line-height:1.5}
+.hb.h3{background:var(--back);color:var(--bg)}
+.hb.h2{background:light-dark(#fde3d6,#4a2412);color:light-dark(#7a2405,#ffd2bd)}
+.hb.h1{background:var(--bg);color:var(--back);border-style:dashed}
+.hb.h0{border-color:var(--ink);color:var(--ink)}
+.step.h3 .box{fill:var(--back);stroke:var(--back);stroke-width:4}
+.step.h3>text{fill:var(--bg);font-weight:700}
+.step.h2 .box{fill:light-dark(#fde3d6,#4a2412);stroke:var(--back);stroke-width:4}
+.step.h1 .box{stroke:var(--back);stroke-width:4}
+.step.h3:hover .box,.step.h3:focus-visible .box{fill:light-dark(#9a3412,#fdba74)}
+.step.h2:hover .box,.step.h2:focus-visible .box{fill:light-dark(#fbd0bb,#5c2d17)}
+.hbd rect{fill:var(--bg);stroke:var(--back);stroke-width:2.5}
+.hbd text{fill:var(--back)}
+.h3 .hbd rect{fill:var(--ink);stroke:var(--ink)}
+.h3 .hbd text{fill:var(--bg)}
+.h2 .hbd rect{fill:var(--back)}
+.h2 .hbd text{fill:var(--bg)}
+.heat-off .step.hot .box{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+.heat-off .step.hot:hover .box{fill:var(--hov)}
+.heat-off .step.hot>text{fill:var(--ink);font-weight:400}
+.heat-off .hbd,.heat-off #heatKey,.heat-off .hbasis{display:none}
+.hotsec{margin-top:44px}
+.hotsec h2{margin:0 0 8px;font-size:clamp(24px,2.6vw,32px);line-height:1.2}
+.hl2{margin:0 0 18px;max-width:52em;color:var(--mute);font-size:16px}
+.hrule{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 22px;margin:0 0 22px;font-size:14px}
+.hrule div{display:flex;gap:10px;align-items:flex-start}
+.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.hc{display:flex;flex-direction:column;gap:6px;border:2px solid var(--ink);padding:14px 16px}
+.hc.h3{border:3px solid var(--back)}
+.hc .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hc .bs{font-size:13px;color:var(--mute)}
+.hc h3{margin:4px 0 0;font-size:19px}
+.hc .big{font-size:22px;font-weight:800;line-height:1.25}
+.hc.h3 .big{color:var(--back)}
+.hc .big small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.hc p{margin:0;font-size:15px}
+.hc dl{margin:6px 0 0;display:grid;gap:2px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+.hc dl div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
+.hc dt{color:var(--mute)}
+.hc dd{margin:0}
+.hc .ft{margin-top:auto;padding-top:8px}
+.hotflag{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--back)}
+.hotflag strong{font-size:17px}
+.hotflag span{flex:1 1 300px;font-size:15px}
+
+</style>
+<main id="home" class="wrap">
+  <div class="head">
+    <h1>전체 공정 흐름도</h1>
+    <p>세부 공정(0#-#)을 누르면 해당 공정의 세부 flowchart로 이동합니다. </p>
+    <p class="hl"><a class="backbtn" href="#inputs">입력값 · 근거 목록 →</a><a class="backbtn" href="#improve">개선안 실험 설계 →</a></p>
+  </div>
+  <div class="heat"><strong>개선이 필요한 곳</strong><span id="heatKey"></span><span class="hbasis" id="heatBasis"></span><a href="#hot" data-scroll="hot">아래 목록 보기 ↓</a><button type="button" id="heatBtn" aria-pressed="true">표시 끄기</button></div>
+  <div class="board"><svg id="map" viewBox="0 0 2576 1090" role="img" aria-label="전체 공정 흐름도"></svg></div>
+  <p class="hint">점선 화살표는 되돌아가는 흐름(재출력·재작업)입니다. 화면이 좁으면 흐름도를 옆으로 밀어서 볼 수 있습니다.</p>
+  <section class="hotsec" id="hot" aria-labelledby="hotT">
+    <h2 id="hotT">개선이 필요한 곳</h2>
+    <p class="hl2">흐름도 위에 표시한 공정을 심각한 순서로 모았다. 지금은 실험 결과가 없어 손계산으로 매긴 예상이다. 실험이 끝나 KPI 값과 목표를 넣으면, 목표에서 벗어난 정도로 다시 매겨진다.</p>
+    <div class="hrule">
+      <div><b class="hb h3">심각</b><span>손계산에서 판마다 몇 시간씩 잃거나 납기의 대부분을 쓰는 곳.<br>결과가 있으면: 목표보다 50% 넘게 나쁨 (비율 지표는 15%p 넘게)</span></div>
+      <div><b class="hb h2">주의</b><span>처리 능력이 낮거나, 값에 따라 병목이 될 수 있는 곳.<br>결과가 있으면: 목표보다 20~50% 나쁨 (비율 지표는 5~15%p)</span></div>
+      <div><b class="hb h1">확인</b><span>규칙이나 기준에 근거가 없어 실험으로 확인할 곳.<br>결과가 있으면: 목표보다 20%까지 나쁨 (비율 지표는 5%p까지)</span></div>
+    </div>
+    <div class="hcards" id="hotCards"></div>
+  </section>
+</main>
+
+<style>
+#detail{display:none}
+body.in-detail #home{display:none}
+body.in-detail #detail{display:block}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:22px;font-size:15px}
+.backbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:2px solid var(--ink);text-decoration:none;font-weight:700}
+.backbtn:hover{background:var(--hov)}
+.crumb{color:var(--mute)}
+.crumb b{color:var(--ink)}
+.dt{margin:0 0 4px;font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1.08}
+.ds{margin:0 0 26px;color:var(--mute);font-size:17px}
+.dgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.mini{border:3px solid var(--ink);padding:18px 16px}
+.mini h2{margin:0 0 2px;font-size:20px;text-align:center}
+.mini .en{margin:0 0 14px;text-align:center;color:var(--mute);font-size:14px}
+.mini ol{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.mini li{position:relative}
+.mini li+li::before{content:"";position:absolute;left:50%;top:-20px;height:16px;border-left:2px solid var(--ink)}
+.mini a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px 10px;border:2px solid var(--ink);text-decoration:none;text-align:center;font-size:15px}
+.mini a.d{border-style:dashed}
+.mini a:hover{background:var(--hov)}
+.mini a[aria-current]{background:var(--ink);color:var(--bg);font-weight:700}
+.flow{border:2px dashed var(--ink);min-height:min(62vh,560px);display:grid;place-items:center;padding:28px;text-align:center}
+.flow.has{border:2px solid var(--ink);display:block;place-items:normal;text-align:left;padding:0;min-height:0}
+.flow .ph{max-width:34em}
+.flow .ph strong{display:block;font-size:24px;margin-bottom:8px}
+.flow .ph span{color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;border-bottom:2px solid var(--ink);font-size:14px;color:var(--mute)}
+.zbtn{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
+.zbtn:hover{background:var(--hov)}
+.imgbox{background:#fff;padding:clamp(8px,1.5vw,20px)}
+.imgbox.zoom{overflow:auto;max-height:82vh}
+.stage{position:relative;width:fit-content;max-width:100%;margin:0 auto}
+.stage img{display:block;max-width:100%;height:auto;cursor:zoom-in}
+.imgbox.zoom .stage{max-width:none;margin:0}
+.imgbox.zoom .stage img{max-width:none;cursor:zoom-out}
+.hs{position:absolute;display:block;padding:0;border:0;border-radius:50%;background:transparent;outline:2px dotted rgba(17,17,17,.4);outline-offset:-2px;cursor:pointer;transition:background .15s}
+.hs.r{border-radius:4px}
+.hs:hover,.hs:focus-visible{background:rgba(17,17,17,.07);outline:3px solid #111}
+.hs.back{outline:2.5px dashed #c2410c;background:rgba(194,65,12,.07)}
+.hs.back:hover,.hs.back:focus-visible{background:rgba(194,65,12,.16);outline:3px solid #c2410c}
+.hs.back::after{content:"↩ 되돌아감";position:absolute;top:-12px;right:10%;background:#c2410c;color:#fff;font:700 12px/1.6 system-ui,sans-serif;padding:0 7px;border-radius:3px;white-space:nowrap}
+.hs.back.in::after{content:"↩ 되돌아옴"}
+.pop{position:absolute;z-index:3;background:#fff;color:#111;border:2px solid #111;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px;display:grid;gap:4px;min-width:200px}
+.pop p{margin:2px 6px 4px;font-size:13px;color:#555}
+.pop a{display:flex;align-items:center;min-height:40px;padding:4px 10px;text-decoration:none;border:1.5px solid #111;font-size:14px}
+.pop a:hover{background:#efefef}
+.conn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;padding:12px 14px 14px;border-bottom:2px solid var(--ink)}
+.conn h3{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border:1.5px solid var(--ink);text-decoration:none;font-size:14px}
+.chip:hover{background:var(--hov)}
+.chip small{color:var(--mute);font-size:12px}
+.chip.back{border:2px dashed var(--back)}
+.chip em{font-style:normal;font-size:12px;font-weight:700;background:var(--back);color:var(--bg);padding:0 6px;border-radius:3px}
+.none{color:var(--mute);font-size:14px}
+.tools b{color:var(--back)}
+.flow.has{position:relative}
+.fcwrap{overflow-x:auto}
+.fc{display:block;margin:0 auto;max-width:100%;height:auto;background:#fff}
+.fc text{font-family:"Nanum Myeongjo",serif;fill:#111}
+.fc .n text{text-anchor:middle}
+.fc .mt{font-size:17px}
+.fc .st{font-size:14px;fill:#555}
+.fc .sh{fill:#fff;stroke:#111;stroke-width:2;transition:fill .15s}
+.fc .sh.d,.fc .el.d,.fc .nbox{stroke-dasharray:8 6}
+.fc .el{fill:none;stroke:#111;stroke-width:2}
+.fc .lab{font-size:14px}
+.fc .nbox{fill:none;stroke:#111;stroke-width:1.6}
+.fc .nt{font-size:15px}
+.fc .nt.m{font-size:13px;fill:#555}
+.fc .n.go{cursor:pointer;outline:none}
+.fc .n.go:hover .sh,.fc .n.go:focus-visible .sh{fill:#efefef}
+.fc .n.go:focus-visible .sh{stroke-width:4}
+.fc .n.back .sh{stroke:#c2410c;stroke-width:2.5;fill:#fff4ee}
+.fc .n.back:hover .sh{fill:#fde3d6}
+.fc .bdg rect{fill:#c2410c}
+.fc .bdg text{fill:#fff;font:700 12px system-ui,sans-serif;text-anchor:middle}
+body.exporting .fc .n.back .sh{stroke:#111;stroke-width:2;fill:#fff}
+body.exporting .fc .bdg{display:none}
+.fix{padding:12px 14px 14px;border-bottom:2px solid var(--ink)}
+.fix h3{margin:0 0 6px;font-size:14px;color:var(--back);font-weight:700}
+.fix ul{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:15px;max-width:72em}
+.orig{border-top:2px solid var(--ink);padding:10px 14px}
+.orig summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14px}
+.orig .ob{background:#fff;padding:10px}
+.orig img{display:block;max-width:100%;height:auto;margin:0 auto}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.pn a{display:inline-flex;flex-direction:column;min-height:44px;justify-content:center;padding:8px 16px;border:2px solid var(--ink);text-decoration:none;max-width:48%}
+.pn a:hover{background:var(--hov)}
+.pn small{color:var(--mute);font-size:13px}
+.pn .nx{margin-left:auto;text-align:right}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}.mini ol{gap:18px}.mini li+li::before{top:-16px;height:12px}}
+</style>
+<section id="detail" class="wrap" aria-live="polite">
+  <div class="bar">
+    <a class="backbtn" href="#overview">← 전체 흐름도</a>
+    <span class="crumb" id="crumb"></span>
+  </div>
+  <h1 class="dt" id="dTitle"></h1>
+  <p class="ds" id="dSub"></p>
+  <div class="dgrid">
+    <nav class="mini" id="mini" aria-label="같은 단계의 세부 공정"></nav>
+    <div class="dmain"><div id="mTop"></div><div class="flow" id="flow"></div><div id="mBot"></div></div>
+  </div>
+  <div class="pn" id="pn"></div>
+</section>
+
+
+<style>
+#inputs{display:none}
+body.in-inputs #inputs{display:block}
+body.in-inputs #home,body.in-inputs #detail{display:none}
+.hl{display:flex;flex-wrap:wrap;gap:10px}
+.stt{display:inline-block;padding:1px 8px;border:1.5px solid var(--ink);font-size:13px;white-space:nowrap;font-weight:700}
+.stt.s{background:var(--ink);color:var(--bg)}
+.stt.n{border-color:var(--back);color:var(--back)}
+.stt.d{background:var(--back);border-color:var(--back);color:var(--bg)}
+.stt.r{border-style:dashed;font-weight:400}
+#mTop .glance{margin:0 0 18px}
+.mb h2{font-size:22px;margin:30px 0 10px;line-height:1.2}
+.ql{margin:0;padding-left:1.2em;display:grid;gap:6px;max-width:72em}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.filt button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);cursor:pointer}
+.filt button:hover{background:var(--hov)}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 18px;margin:0 0 26px;font-size:14px}
+.leg div{display:flex;gap:8px;align-items:baseline}
+#inputs h2{margin-top:34px}
+</style>
+<section id="inputs" class="wrap ip" aria-labelledby="inTitle">
+  <div class="bar"><a class="backbtn" href="#overview">← 전체 흐름도</a><span class="crumb"><b>입력값 · 근거 목록</b></span></div>
+  <h1 id="inTitle">입력값 · 근거 목록</h1>
+  <p class="lead">세부 흐름도에 적힌 값과 규칙을 한 표로 모으고, 값마다 근거가 어디까지 있는지 표시했다. 결과를 믿을 수 있는지는 여기 있는 값의 근거에 달려 있다.</p>
+  <div class="stats" id="inStats"></div>
+  <div class="leg" id="inLeg"></div>
+  <h2>먼저 근거를 찾을 값</h2>
+  <p>값이 조금만 달라져도 결과가 크게 바뀌는 순서로 골랐다.</p>
+  <ol class="steps">
+    <li><b class="no">1</b><div><strong>주문 하나가 쓰는 판 수 <a class="lk" href="#s01-2">01-2</a></strong><p>주문은 하루 0.57~1.86건이다. 주문당 판 수가 있어야 하루 판 수가 나오고, 그래야 오퍼레이터 · 오븐 · 와이어 컷 이용률 손계산이 닫힌다. 수량과 크기 분포에서 나온다.</p></div></li>
+    <li><b class="no">2</b><div><strong>출력 시간 식의 계수 <a class="lk" href="#s03-3">03-3</a></strong><p>기본 시간, 층 하나 까는 시간, 기종별 출력 속도가 없다. 리드타임에서 가장 큰 몫일 가능성이 높다.</p></div></li>
+    <li><b class="no">3</b><div><strong>근무 시간과 휴일 <a class="lk" href="#sc-3">C-3</a></strong><p>하루 8시간이면 출력이 끝난 판이 사람을 평균 5.3시간 기다린다. 16시간이면 1.3시간이다.</p></div></li>
+    <li><b class="no">4</b><div><strong>분말 털기 시간의 분포 모양 <a class="lk" href="#s04-1">04-1</a> <a class="lk" href="#sc-4">C-4</a></strong><p>평균이 30분인지 2시간인지에 따라 후처리 작업자의 부담이 4배 달라진다.</p></div></li>
+    <li><b class="no">5</b><div><strong>와이어 컷 시간 <a class="lk" href="#s04-3">04-3</a></strong><p>지금은 판 크기와 상관없이 2시간이다. 근거 식대로면 4시간(S400)에서 21시간 20분(S800)이다.</p></div></li>
+    <li><b class="no">6</b><div><strong>출력 실패 확률과 불량률 <a class="lk" href="#s03-4">03-4</a> <a class="lk" href="#s05-4">05-4</a></strong><p>둘 다 0이라 재출력 · 재작업 · 폐기 흐름이 한 번도 돌지 않는다. 되돌아가는 흐름을 그려 놓고 쓰지 않는 셈이다.</p></div></li>
+  </ol>
+  <h2>자원 목록</h2>
+  <div class="tw"><table class="tbl">
+    <thead><tr><th>자원</th><th>수</th><th>맡는 공정</th><th>사람이 필요한가</th></tr></thead>
+    <tbody>
+      <tr><td><b>프린터</b></td><td>19대 (S400 12대 · S450 2대 · S600 2대 · S800 3대)</td><td><a class="lk" href="#s03-2">03-2</a><a class="lk" href="#s03-3">03-3</a><a class="lk" href="#s03-5">03-5</a><a class="lk" href="#s03-6">03-6</a></td><td>준비와 꺼내기만 오퍼레이터</td></tr>
+      <tr><td><b>오퍼레이터</b></td><td>1명</td><td><a class="lk" href="#s03-2">03-2</a><a class="lk" href="#s03-6">03-6</a></td><td>사람</td></tr>
+      <tr><td><b>후처리 작업자</b></td><td>2명</td><td><a class="lk" href="#s04-1">04-1</a><a class="lk" href="#s04-4">04-4</a><a class="lk" href="#s05-5">05-5</a><a class="lk" href="#s06-2">06-2</a></td><td>사람</td></tr>
+      <tr><td><b>검사자</b></td><td>1명</td><td><a class="lk" href="#s05-1">05-1</a><a class="lk" href="#s05-2">05-2</a></td><td>사람</td></tr>
+      <tr><td><b>분말 털기 장비</b></td><td>1대</td><td><a class="lk" href="#s04-1">04-1</a></td><td>후처리 작업자와 함께</td></tr>
+      <tr><td><b>오븐</b></td><td>1대, 한 번에 판 1장</td><td><a class="lk" href="#s04-2">04-2</a></td><td>필요 없음</td></tr>
+      <tr><td><b>와이어 컷</b></td><td>1대</td><td><a class="lk" href="#s04-3">04-3</a></td><td>필요 없음</td></tr>
+      <tr><td><b>HIP 장비</b></td><td>1대, 한 번에 한 묶음 (외주일 수 있음)</td><td><a class="lk" href="#s04-5">04-5</a></td><td>흐름도에 없음</td></tr>
+      <tr><td><b>표면 처리 장비</b></td><td>1대</td><td><a class="lk" href="#s04-6">04-6</a></td><td>지금은 필요 없음 (실제로는 사람이 한다)</td></tr>
+      <tr><td><b>측정 팔</b></td><td>흐름도에 없음</td><td><a class="lk" href="#s05-2">05-2</a></td><td>검사자</td></tr>
+      <tr><td><b>CNC</b></td><td>흐름도에 없음</td><td><a class="lk" href="#s05-5">05-5</a></td><td>흐름도에 없음</td></tr>
+    </tbody></table></div>
+  <h2>전체 목록</h2>
+  <div class="filt" id="inFilt" role="group" aria-label="근거 상태로 거르기"></div>
+  <div class="tw"><table class="tbl" id="inTbl"><thead><tr><th>공정</th><th>값</th><th>지금 설정</th><th>근거 상태</th><th>비고</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+#improve{display:none}
+body.in-improve #improve{display:block}
+body.in-improve #home,body.in-improve #detail{display:none}
+.ip h1{margin:0 0 8px;font-size:clamp(30px,4vw,46px);font-weight:800;line-height:1.08}
+.ip .lead{margin:0 0 22px;max-width:46em;font-size:17px;color:var(--mute)}
+.ip h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 8px;line-height:1.2}
+.ip h3{font-size:17px;margin:22px 0 8px}
+.ip p,.ip li{max-width:70em}
+.ilay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.ip.hub .ilay{grid-template-columns:minmax(0,1fr)}
+.ip.hub .inav,.ip.hub .pn{display:none}
+.inav{border:3px solid var(--ink);padding:14px 12px;position:sticky;top:16px}
+.inav p{margin:4px 6px 6px;font-size:13px;color:var(--mute);font-weight:700}
+.inav a{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;text-decoration:none;font-size:15px;border:1.5px solid transparent}
+.inav a:hover{background:var(--hov)}
+.inav a[aria-current]{background:var(--ink);color:var(--bg);font-weight:700}
+.inav a .l{display:inline-grid;place-items:center;min-width:24px;height:24px;border:1.5px solid currentColor;font-size:13px;font-weight:800}
+.inav hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.ipage{display:none}
+.ipage.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin:0 0 28px}
+.stat{border-top:3px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-size:clamp(28px,3vw,36px);line-height:1.1;font-weight:800}
+.stat span{font-size:14px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin:0 0 30px}
+.card{display:flex;flex-direction:column;gap:6px;border:2px solid var(--ink);padding:16px 16px 14px;text-decoration:none;background:var(--bg);transition:background .15s,transform .15s}
+.card:hover,.card:focus-visible{background:var(--hov);transform:translateY(-2px)}
+.card.top{border:3px solid var(--back)}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card .lt{display:inline-grid;place-items:center;width:32px;height:32px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
+.card.top .lt{background:var(--back)}
+.card h3{margin:4px 0 0;font-size:19px}
+.card .big{font-size:24px;font-weight:800;line-height:1.2;margin-top:6px}
+.card.top .big{color:var(--back)}
+.card .k{font-size:14px;color:var(--mute)}
+.card .pb{font-size:15px;margin-top:4px}
+.card .ft{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.chipx{display:inline-block;padding:1px 8px;border:1.5px solid var(--ink);white-space:nowrap}
+.chipx.a{background:var(--back);border-color:var(--back);color:var(--bg);font-weight:700}
+.card.sm{min-height:0}
+.ipage[data-p="improve-cap"] h2{margin-top:32px}
+.card.pre{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;border-width:3px;margin:0 0 30px}
+.card.pre h3{margin:8px 0 4px;font-size:22px}
+.card.pre .go{font-weight:800;white-space:nowrap}
+.cards.cand{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.why{margin:-14px 0 30px;font-size:15px;color:var(--mute)}
+.ip details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}
+.ip details>summary::-webkit-details-marker{display:none}
+.ip details>summary::before{content:"▸";display:inline-block;transition:transform .15s}
+.ip details[open]>summary::before{transform:rotate(90deg)}
+.rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 26px}
+.rel div{border-left:4px solid var(--back);padding:6px 12px;background:var(--hov)}
+.rel b{display:block;margin-bottom:2px}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));border:2px solid var(--ink);margin:6px 0 22px}
+.glance div{padding:10px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.glance small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.tag{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;padding:2px 10px;margin-bottom:10px}
+.tag.a{background:var(--back)}
+.tw{overflow-x:auto}
+.tbl{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--hov);font-weight:700;white-space:nowrap}
+.tbl td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tr.grp td{background:var(--hov);font-weight:800}
+.lk{display:inline-flex;align-items:center;min-height:32px;padding:2px 10px;margin:2px 4px 2px 0;border:1.5px solid var(--ink);text-decoration:none;font-size:14px;white-space:nowrap}
+.lk:hover{background:var(--hov)}
+.tbl .lk{min-height:26px;font-size:13px;padding:0 7px}
+.tbl td.up{white-space:normal}
+.box2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:6px 28px}
+.calc{border:2px dashed var(--ink);padding:14px 16px;margin:16px 0}
+.calc h3{margin-top:0}
+.f{font-size:16px;margin:6px 0;padding:6px 10px;background:var(--hov);display:inline-block}
+.note{font-size:14px;color:var(--mute)}
+.up{color:var(--back);font-weight:700;white-space:nowrap}
+.bars{margin:12px 0 4px;max-width:760px}
+.bars .row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 70px;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.track{position:relative;height:24px;background:var(--hov)}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.fill.a{background:var(--back)}
+.mark{position:absolute;top:-5px;bottom:-5px;border-left:2.5px dashed var(--back)}
+.bars.wide .row{grid-template-columns:minmax(0,250px) minmax(0,1fr) 70px}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend2{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px}
+.legend2 i{display:inline-block;width:16px;height:0;border-top:2.5px dashed var(--back);vertical-align:middle;margin-right:4px}
+.gt{margin:12px 0;max-width:820px}
+.gt .row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.lane{position:relative;height:36px;background:var(--hov)}
+.blk{position:absolute;top:3px;bottom:3px;border:1.5px solid var(--ink);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;white-space:nowrap;overflow:hidden}
+.blk.late{border:2px solid var(--back);background:light-dark(#fde3d6,#3a1d10);color:light-dark(#7a2405,#ffd2bd);font-weight:700}
+.axis{position:relative;height:18px;font-size:12px;color:var(--mute)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+.lateKey{display:inline-block;width:16px;height:12px;border:2px solid var(--back);background:light-dark(#fde3d6,#3a1d10);vertical-align:middle;margin-right:6px}
+.steps{list-style:none;margin:8px 0 30px;padding:0;border-top:2px solid var(--ink);max-width:900px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps .no{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--ink);color:var(--bg)}
+.steps strong{font-size:17px}
+.steps p{margin:4px 0 0}
+.steps .f{display:table;font-size:15px;margin-top:8px}
+.fig{max-width:620px;margin:10px 0 0}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:"Nanum Myeongjo",serif;fill:var(--ink);font-size:13px}
+@media(max-width:820px){.ilay{grid-template-columns:minmax(0,1fr);gap:18px}.inav{position:static;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:8px;border-width:2px;scrollbar-width:thin}.inav p,.inav hr{display:none}.inav a{border-color:var(--line);white-space:nowrap;flex:none}}
+@media(max-width:600px){.bars.wide .row{grid-template-columns:minmax(0,120px) minmax(0,1fr) 56px}.card.pre{flex-direction:column;align-items:flex-start}.tbl{font-size:13px}.tbl th,.tbl td{padding:6px}.bars .row{grid-template-columns:minmax(0,110px) minmax(0,1fr) 56px}.gt .row{grid-template-columns:minmax(0,90px) minmax(0,1fr)}}
+</style>
+<section id="improve" class="wrap ip hub" aria-labelledby="ipTitle">
+  <div class="bar"><a class="backbtn" href="#overview">← 전체 흐름도</a><span class="crumb" id="ipCrumb"></span></div>
+  <div class="ilay">
+    <nav class="inav" aria-label="개선안 실험 목록">
+      <a href="#improve">한눈에 보기</a>
+      <a href="#improve-cap">병목 손계산</a><hr>
+      <p>우선 실험</p>
+      <a href="#improve-a"><span class="l">A</span>오퍼레이터</a>
+      <a href="#improve-b"><span class="l">B</span>출력 시작 조건</a>
+      <a href="#improve-c"><span class="l">C</span>대기열 순서</a>
+      <p>후보</p>
+      <a href="#improve-d"><span class="l">D</span>프린터 배정</a>
+      <a href="#improve-e"><span class="l">E</span>분말 발주·재사용</a>
+      <a href="#improve-f"><span class="l">F</span>외부 CT</a>
+      <a href="#improve-g"><span class="l">G</span>HIP</a>
+      <a href="#improve-h"><span class="l">H</span>AMR 대수</a>
+      <a href="#improve-i"><span class="l">I</span>열처리 오븐</a><hr>
+      <a href="#improve-rule">공통 실험 규칙</a>
+      <a href="#improve-kpi">KPI 정의</a>
+    </nav>
+    <div class="ibody">
+
+<!-- ───────── 한눈에 보기 ───────── -->
+<article class="ipage" data-p="improve" data-t="개선안 실험 설계">
+  <h1 id="ipTitle">개선안 실험 설계</h1>
+  <p class="lead">흐름도를 검토하며 찾은 문제를 개선안 9개로 정리했다. 카드를 누르면 실험별 설계(문제 · 가설 · 손계산 · 바꿔 볼 값 · 볼 지표)로 들어간다. 실험 결과는 아직 없고, 숫자는 흐름도에 적힌 값으로 한 손계산이다.</p>
+  <div class="stats">
+    <div class="stat"><b>9개</b><span>개선 후보</span></div>
+    <div class="stat"><b>3개</b><span>먼저 할 실험 (A · B · C)</span></div>
+    <div class="stat"><b>3개</b><span>추가 비용 없는 개선 (B · C · D)</span></div>
+    <div class="stat"><b>5.3시간</b><span>근무 밖에 끝난 판이 사람을 기다리는 평균 (8시간 근무)</span></div>
+  </div>
+  <a class="card pre" href="#improve-cap"><div><span class="chipx a">실험 전 손계산</span><h3>병목 손계산</h3><div class="k">주문은 하루 0.57~1.86건. 판 기준 처리 능력은 오퍼레이터 4.8장, 오븐 6장, 와이어 컷 12장. 어디가 먼저 막히는지와 계산이 멈추는 곳을 정리했다.</div></div><span class="go">보기 →</span></a>
+  <h2>먼저 할 실험</h2>
+  <div class="cards">
+    <a class="card top" href="#improve-a"><div class="hd"><span class="lt">A</span><span class="chipx a">1순위</span></div><h3>오퍼레이터 인원·근무</h3><div class="big">1명 = 하루 4.8장</div><div class="k">8시간 근무, 판 한 장에 100분 기준</div><div class="pb">1명이 프린터 19대를 맡는다. 근무 밖에 끝난 판은 평균 5.3시간을 기다린다.</div><div class="ft"><span class="chipx">03-2</span><span class="chipx">03-6</span><span class="chipx">인건비</span></div></a>
+    <a class="card top" href="#improve-b"><div class="hd"><span class="lt">B</span><span class="chipx a">2순위</span></div><h3>출력 시작 조건</h3><div class="big">판 한 장 고정 220분</div><div class="k">부품 2개면 하나당 110분, 12개면 18분</div><div class="pb">30% · 12시간 · 48시간 기준에 근거가 없다.</div><div class="ft"><span class="chipx">02-3</span><span class="chipx">비용 없음</span></div></a>
+    <a class="card top" href="#improve-c"><div class="hd"><span class="lt">C</span><span class="chipx a">3순위</span></div><h3>대기열 순서 규칙</h3><div class="big">규칙만 바꾸는 개선</div><div class="k">같은 주문 3건도 순서만 바꾸면 지각 0건 ↔ 1건</div><div class="pb">긴급 먼저 + 납기 빠른 순. 다른 규칙과 비교한 적이 없다.</div><div class="ft"><span class="chipx">02-1</span><span class="chipx">비용 없음</span></div></a>
+  </div>
+  <p class="why">A~C를 먼저 고른 이유: A는 손계산에서 근무 밖 기다림이 평균 5.3시간으로 크게 나오고, B와 C는 비용 없이 규칙만 바꾸는 개선이라 효과가 나오면 바로 쓸 수 있다.</p>
+  <h2>더 볼 후보</h2>
+  <div class="cards cand">
+    <a class="card sm" href="#improve-d"><div class="hd"><span class="lt">D</span><span class="chipx">후보</span></div><h3>프린터 배정 규칙</h3><div class="big">S600 2대에 몰림</div><div class="k">높이 650~850mm 부품은 S600에만 들어간다</div><div class="ft"><span class="chipx">02-2</span><span class="chipx">비용 없음</span></div></a>
+    <a class="card sm" href="#improve-e"><div class="hd"><span class="lt">E</span><span class="chipx">후보</span></div><h3>분말 발주 기준·재사용</h3><div class="big">100kg = 입고 6시간분</div><div class="k">시간당 16.7kg 넘게 쓰면 입고 전에 바닥난다</div><div class="ft"><span class="chipx">03-1</span><span class="chipx">04-1</span><span class="chipx">재고 유지비</span></div></a>
+    <a class="card sm" href="#improve-f"><div class="hd"><span class="lt">F</span><span class="chipx">후보</span></div><h3>외부 CT 기간</h3><div class="big">납기의 70~90%</div><div class="k">보통 납기 10일 중 7~9일을 외주 CT가 쓴다</div><div class="ft"><span class="chipx">05-3</span><span class="chipx">장비비</span></div></a>
+    <a class="card sm" href="#improve-g"><div class="hd"><span class="lt">G</span><span class="chipx">후보</span></div><h3>HIP 직접 · 외주</h3><div class="big">1대 = 하루 6묶음</div><div class="k">묶음마다 4시간, 24시간 돌릴 때</div><div class="ft"><span class="chipx">04-5</span><span class="chipx">장비비 · 외주비</span></div></a>
+    <a class="card sm" href="#improve-h"><div class="hd"><span class="lt">H</span><span class="chipx">붙일 경우</span></div><h3>AMR 대수</h3><div class="big">1대 = 하루 40번</div><div class="k">8시간 운행, 1회 이동 12분 기준</div><div class="ft"><span class="chipx">C-1</span><span class="chipx">장비비</span></div></a>
+    <a class="card sm" href="#improve-i"><div class="hd"><span class="lt">I</span><span class="chipx">A 다음</span></div><h3>열처리 오븐</h3><div class="big">1대 = 하루 6장</div><div class="k">판 1장씩 4시간, 24시간 돌릴 때</div><div class="ft"><span class="chipx">04-2</span><span class="chipx">비용 없음 · 장비비</span></div></a>
+  </div>
+  <h2>실험끼리 이어진 곳</h2>
+  <div class="rel">
+    <div><b>A ↔ B</b>판 한 장마다 오퍼레이터 100분이 든다. 판을 덜 채우면(B) 판 수가 늘어 오퍼레이터 부담(A)이 커진다. 그래서 A를 먼저 정하고 B를 본다.</div>
+    <div><b>A ↔ I</b>오퍼레이터를 2명으로 늘리면 처리 능력이 하루 9.6장이 되어 오븐(6장)을 넘는다. A에서 인원을 늘린 결과가 기대보다 작으면 오븐 앞 대기를 먼저 확인한다.</div>
+    <div><b>B ↔ C</b>판 구성(02-3)은 대기열 맨 앞 주문부터 올린다. 순서 규칙(C)이 바뀌면 어떤 주문끼리 한 판에 타는지도 바뀌어 채움률(B)이 달라진다.</div>
+    <div><b>E ↔ 04-1</b>분말 재사용을 켜면 들어오는 분말이 늘어 같은 발주 기준(E)이라도 품절 위험이 줄어든다.</div>
+    <div><b>F ↔ 01-2</b>CT 주문은 외주만 7~9일이라 3일 안에 끝낼 수 없다. 01-2 규칙대로면 CT 주문은 긴급이 될 수 없어야 하고, 실제 그렇게 돌아가는지 확인이 필요하다.</div>
+  </div>
+  <h2>바로 가기</h2>
+  <div class="cards">
+    <a class="card sm" href="#improve-rule"><h3>공통 실험 규칙</h3><div class="k">한 번에 하나만 바꾸기, 같은 주문 흐름, 신뢰구간, 개선율, 결과 정리 양식</div></a>
+    <a class="card sm" href="#inputs"><h3>입력값 · 근거 목록</h3><div class="k">값과 규칙 96개의 근거 상태, 자원 목록, 먼저 근거를 찾을 값</div></a>
+    <a class="card sm" href="#improve-kpi"><h3>KPI 정의</h3><div class="k">지표 14개의 식, 재는 곳, 어느 실험에서 쓰는지</div></a>
+  </div>
+  <details><summary>표로 한 번에 비교하기</summary>
+  <div class="tw"><table class="tbl">
+    <thead><tr><th>후보</th><th>흐름도</th><th>지금</th><th>바꿔 볼 것</th><th>기대 효과</th><th>추가 비용</th><th>우선순위</th></tr></thead>
+    <tbody>
+      <tr><td><b>A</b> 오퍼레이터</td><td>03-2 · 03-6</td><td>1명이 19대 담당</td><td>2 · 3명, 2교대</td><td>큼</td><td>인건비</td><td>1순위</td></tr>
+      <tr><td><b>B</b> 출력 시작 조건</td><td>02-3</td><td>30% · 12시간 · 48시간</td><td>채움 20~70%, 기다림 6~24시간</td><td>중간</td><td>없음</td><td>2순위</td></tr>
+      <tr><td><b>C</b> 대기열 순서</td><td>02-1</td><td>긴급 먼저 + 납기 빠른 순</td><td>먼저 온 순, 짧은 순, 여유 시간 순</td><td>중간</td><td>없음</td><td>3순위</td></tr>
+      <tr><td><b>D</b> 프린터 배정</td><td>02-2</td><td>들어가는 것 중 가장 작은 판</td><td>먼저 비는 프린터, 고치기 전 규칙</td><td>작음~중간</td><td>없음</td><td>후보</td></tr>
+      <tr><td><b>E</b> 분말 발주·재사용</td><td>03-1 · 04-1</td><td>100kg 아래면 발주, 재사용 안 함</td><td>50~200kg, 재사용 켜기</td><td>품절 잦을 때 큼</td><td>재고 유지비</td><td>후보</td></tr>
+      <tr><td><b>F</b> 외부 CT</td><td>05-3</td><td>외주 7~9일</td><td>더 빠른 업체, 장비 도입</td><td>CT 주문에 큼</td><td>장비비</td><td>후보</td></tr>
+      <tr><td><b>G</b> HIP</td><td>04-5</td><td>1대, 4시간</td><td>2대, 외주, 함께 넣기</td><td>HIP 주문에 따라</td><td>장비비 · 외주비</td><td>후보</td></tr>
+      <tr><td><b>H</b> AMR</td><td>C-1</td><td>이동 12분 고정</td><td>1 · 2 · 3대</td><td>붙일 경우</td><td>장비비</td><td>붙일 경우</td></tr>
+      <tr><td><b>I</b> 열처리 오븐</td><td>04-2</td><td>1대, 한 번에 판 1장</td><td>한 번에 2 · 4장, 2대</td><td>인원을 늘린 뒤 큼</td><td>없음 · 장비비</td><td>A 다음</td></tr>
+    </tbody></table></div>
+  <p class="note">우선순위 기준: 효과가 클 가능성 · 추가 비용 · 흐름도에서 값만 바꾸면 되는지 · 근거를 구할 수 있는지.</p></details>
+</article>
+
+<!-- ───────── 병목 손계산 ───────── -->
+<article class="ipage" data-p="improve-cap" data-t="병목 손계산">
+  <span class="tag">실험 전 손계산</span>
+  <h1>병목 손계산</h1>
+  <p class="lead">실험을 돌리기 전에 흐름도에 적힌 값만으로 어디가 막힐지 계산했다. 답이 나오는 곳과, 값이 없어 계산이 멈추는 곳을 나눠 적었다.</p>
+  <div class="glance"><div><small>들어오는 양</small>주문 하루 0.57~1.86건</div><div><small>낮은 처리 능력</small>오퍼레이터 1명 4.8장, 오븐 6장. 분말 털기는 분포에 따라 3.9~16장</div><div><small>근무 밖 기다림</small>8시간 근무면 평균 5.3시간</div><div><small>계산이 멈추는 곳</small>주문당 판 수, 출력 시간</div></div>
+
+  <h2>1. 들어오는 양</h2>
+  <p>주문 간격은 분기마다 다르다 (<a class="lk" href="#s01-1">01-1 주문 도착</a>).</p>
+  <p class="f">λ(하루 주문 수) = 24시간 ÷ 평균 주문 간격</p>
+  <div class="tw"><table class="tbl" style="max-width:760px"><thead><tr><th>분기</th><th>가장 한가한 해 (2023년, 317건)</th><th>가장 바쁜 해 (2025년, 475건)</th></tr></thead><tbody>
+    <tr><td>1분기</td><td class="n">41.8시간마다 → 하루 <b>0.57건</b></td><td class="n">27.9시간마다 → 하루 0.86건</td></tr>
+    <tr><td>2분기</td><td class="n">26.7시간마다 → 하루 0.90건</td><td class="n">17.8시간마다 → 하루 1.35건</td></tr>
+    <tr><td>3분기</td><td class="n">31.2시간마다 → 하루 0.77건</td><td class="n">20.8시간마다 → 하루 1.15건</td></tr>
+    <tr><td>4분기</td><td class="n">19.4시간마다 → 하루 1.24건</td><td class="n">12.9시간마다 → 하루 <b>1.86건</b></td></tr>
+  </tbody></table></div>
+  <p>하루 판 수 = 하루 주문 수 × 주문당 판 수이다. 주문당 판 수는 수량과 크기 분포(<a class="lk" href="#s01-2">01-2</a>, 근거 필요)에서 나오므로 지금은 계산할 수 없다. 그래서 3번에서 "주문당 판 수가 얼마면 막히는가"를 거꾸로 계산한다.</p>
+
+  <h2>2. 판 기준 하루 처리 능력</h2>
+  <p class="f">하루 처리 능력 = 하루 가동 시간 ÷ 판 한 장에 드는 시간</p>
+  <div class="bars wide" style="max-width:900px" role="img" aria-label="자원별 하루 처리 능력. 분말 털기 삼각분포 평균 기준 3.9장부터 보통 값 기준 16장까지">
+    <div class="row"><span>분말 털기 · 평균 2시간 2분 30초</span><div class="track"><div class="fill a" style="width:24.5%"></div></div><span class="v">3.9장</span></div>
+    <div class="row"><span>오퍼레이터 1명 · 판당 105분</span><div class="track"><div class="fill a" style="width:28.6%"></div></div><span class="v">4.6장</span></div>
+    <div class="row"><span>오퍼레이터 1명 · 판당 100분</span><div class="track"><div class="fill a" style="width:30%"></div></div><span class="v">4.8장</span></div>
+    <div class="row"><span>오븐 1대 · 판당 4시간</span><div class="track"><div class="fill" style="width:37.5%"></div></div><span class="v">6장</span></div>
+    <div class="row"><span>와이어 컷 · 근거 식 (S400 4시간)</span><div class="track"><div class="fill" style="width:37.5%"></div></div><span class="v">6장</span></div>
+    <div class="row"><span>와이어 컷 · 2시간 고정</span><div class="track"><div class="fill" style="width:75%"></div></div><span class="v">12장</span></div>
+    <div class="row"><span>분말 털기 · 보통 30분</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">16장</span></div>
+  </div>
+  <p class="legend2"><span>사람이 필요한 일(오퍼레이터, 분말 털기)은 하루 8시간, 사람 없이 도는 장비(오븐, 와이어 컷)는 24시간으로 계산했다. 주황색은 사람이 필요한 일이다.</span></p>
+  <ul>
+    <li>같은 자원도 어떤 값을 쓰느냐에 따라 크게 달라진다. 분말 털기는 3.9장과 16장, 와이어 컷은 6장과 12장이다. 이 두 값의 근거가 먼저 필요하다 (<a class="lk" href="#sc-4">C-4</a><a class="lk" href="#s04-3">04-3</a>).</li>
+    <li>오퍼레이터 판당 100분은 "보통" 값으로 더한 것이고, 분말 준비를 삼각분포 평균(15분)으로 바꾸면 105분이다.</li>
+    <li>프린터 19대의 처리 능력은 출력 시간 식의 계수가 없어 계산하지 못했다 (<a class="lk" href="#s03-3">03-3</a>).</li>
+  </ul>
+
+  <h2>3. 주문당 판 수가 얼마면 막히는가</h2>
+  <p class="f">막히기 시작하는 주문당 판 수 = 하루 처리 능력 ÷ λ(하루 주문 수)</p>
+  <div class="tw"><table class="tbl" style="max-width:900px"><thead><tr><th>자원</th><th>하루 처리 능력</th><th>가장 바쁜 분기 (1.86건)</th><th>2025년 평균 (1.3건)</th><th>가장 한가한 분기 (0.57건)</th></tr></thead><tbody>
+    <tr><td>오퍼레이터 1명</td><td class="n">4.8장</td><td class="n"><b>2.6장</b></td><td class="n">3.7장</td><td class="n">8.4장</td></tr>
+    <tr><td>오븐 1대</td><td class="n">6장</td><td class="n">3.2장</td><td class="n">4.6장</td><td class="n">10.4장</td></tr>
+    <tr><td>와이어 컷 (2시간 고정)</td><td class="n">12장</td><td class="n">6.5장</td><td class="n">9.2장</td><td class="n">20.9장</td></tr>
+  </tbody></table></div>
+  <p>가장 바쁜 분기에도 주문 하나가 평균 판 2.6장 넘게 써야 오퍼레이터 1명이 넘친다. 주문당 판 수가 이보다 작다면 평균 부하로는 여유가 있고, 막히는 까닭은 양이 아니라 시각에 있다 (4번).</p>
+
+  <h2>4. 근무 시간 밖 기다림</h2>
+  <p>출력은 밤에도 돌지만, 판을 꺼내고(<a class="lk" href="#s03-6">03-6</a>) 다음 판을 준비하는 일(<a class="lk" href="#s03-2">03-2</a>)은 사람이 한다. 근무 밖에 끝난 판은 다음 근무까지 프린터를 붙잡고 기다린다.</p>
+  <p class="f">E[W](평균 기다림) = (24 − H(하루 근무 시간))² ÷ 48</p>
+  <p class="note">끝나는 시각이 하루 중 고르게 퍼진다고 보면, 근무 밖에 끝날 확률은 (24 − H) ÷ 24이고 그때 평균 기다림은 (24 − H) ÷ 2이다. 둘을 곱한 값이다.</p>
+  <div class="bars" role="img" aria-label="하루 근무 시간별 평균 기다림: 8시간 5.3시간, 12시간 3시간, 16시간 1.3시간, 24시간 0">
+    <div class="row"><span>8시간 근무</span><div class="track"><div class="fill a" style="width:88.9%"></div></div><span class="v">5.3시간</span></div>
+    <div class="row"><span>12시간 근무</span><div class="track"><div class="fill" style="width:50%"></div></div><span class="v">3.0시간</span></div>
+    <div class="row"><span>16시간 (2교대)</span><div class="track"><div class="fill" style="width:22.2%"></div></div><span class="v">1.3시간</span></div>
+    <div class="row"><span>24시간 (3교대)</span><div class="track"></div><span class="v">0시간</span></div>
+  </div>
+  <p>판 한 장은 준비 전에 한 번, 꺼내기 전에 한 번, 많게는 두 번 이 기다림을 겪는다. 8시간 근무면 판 한 장마다 프린터가 10.7시간쯤 사람을 기다리는 셈이다.</p>
+  <p class="note">어림 계산이다. 매일 같은 시간에 근무하고(휴일 없음), 사람이 오면 줄 없이 바로 처리한다고 보았다. 실제로는 밤새 끝난 판이 아침에 몰려 줄이 생기므로 이보다 길어진다. 근무 시간은 아직 정하지 않았다 (<a class="lk" href="#sc-3">C-3</a>).</p>
+
+  <h2>5. 이 계산이 실험에 주는 것</h2>
+  <div class="rel">
+    <div><b>실험 A의 예상</b>평균 부하가 낮다면 사람 수보다 근무 시간대가 중요하다. 인건비가 같은 두 안 가운데 2명이 같은 시간에 일하는 안(A1)보다 1명씩 2교대(A3)가 나을 것으로 예상한다. 실험으로 확인한다.</div>
+    <div><b>다음 병목</b>오퍼레이터를 2명으로 늘리면 처리 능력이 9.6장이 되어 오븐(6장)이 먼저 막힌다. 그래서 오븐을 후보 I로 추가했다.</div>
+    <div><b>먼저 찾을 근거</b>주문당 판 수, 출력 시간 식의 계수, 분말 털기 분포, 와이어 컷 시간. <a href="#inputs">입력값 · 근거 목록</a>에 순서대로 적었다.</div>
+  </div>
+</article>
+
+<!-- ───────── A ───────── -->
+<article class="ipage" data-p="improve-a" data-t="실험 A · 오퍼레이터 인원·근무">
+  <span class="tag a">실험 A · 1순위</span>
+  <h1>오퍼레이터 인원·근무</h1>
+  <p><a class="lk" href="#s03-2">03-2 빌드 준비</a><a class="lk" href="#s03-6">03-6 탈거</a></p>
+  <div class="glance"><div><small>문제</small>1명이 프린터 19대를 맡고, 근무 밖에는 아무도 없다</div><div><small>바꿀 것</small>인원 2 · 3명, 2교대</div><div><small>핵심 지표</small>프린터가 사람을 기다린 시간, 정시 납기율</div><div><small>추가 비용</small>인건비</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>오퍼레이터 1명이 프린터 19대의 빌드 준비와 판 꺼내기를 혼자 맡는다. 오퍼레이터를 기다리는 동안 준비를 못 한 프린터는 놀고(03-2), 출력이 끝난 프린터는 판을 꺼내지 못해 비지 못한다(03-6).</p></div>
+    <div><h3>가설</h3><p>오퍼레이터를 늘리거나 근무를 늘리면 프린터가 묶여 있는 시간이 줄어 리드타임이 짧아지고 정시 납기율이 오른다. 다만 하루 판 수가 6장을 넘으면 오븐(하루 6장)이 다음 병목이 된다. 또 평균 부하가 낮다면 사람 수보다 근무 시간대가 중요해, 인건비가 같은 A1(2명)보다 A3(2교대)가 나을 것으로 예상한다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: 판 한 장에 드는 오퍼레이터 시간</h3>
+    <p>판 설치 20분 + 분말 준비 10분 + 장비 청소 30분 ÷ 3장 + 판 꺼내기 60분 = <b>판 한 장당 100분</b> (걸어오는 시간은 뺀 값)</p>
+    <p class="note">"보통" 값으로 더한 것이다. 분말 준비(5 · 10 · 30분)를 삼각분포 평균 15분으로 바꾸면 105분이고, 1명이 8시간에 4.6장이다 (<a href="#sc-4">C-4</a>).</p>
+    <p class="f">ρ(오퍼레이터 이용률) = λ(하루 판 수) × 100분 ÷ (c(오퍼레이터 수) × H(하루 근무 시간) × 60분)</p>
+    <p>ρ(이용률)가 1에 가까워지면 기다림이 급격히 늘고, 1을 넘으면 감당하지 못한다. 거꾸로 풀면 필요한 인원은 c(오퍼레이터 수) ≥ λ(하루 판 수) × 100 ÷ (H(근무 시간) × 60).</p>
+    <h3>하루에 처리할 수 있는 판 수</h3>
+    <div class="bars" role="img" aria-label="인원과 근무 시간별 하루 처리 가능 판 수. 19장 선을 넘는 것은 4명 8시간뿐">
+      <div class="row"><span>1명 · 8시간</span><div class="track"><div class="fill" style="width:20%"></div><div class="mark" style="left:79.2%"></div></div><span class="v">4.8장</span></div>
+      <div class="row"><span>1명 · 16시간 (2교대)</span><div class="track"><div class="fill" style="width:40%"></div><div class="mark" style="left:79.2%"></div></div><span class="v">9.6장</span></div>
+      <div class="row"><span>2명 · 8시간</span><div class="track"><div class="fill" style="width:40%"></div><div class="mark" style="left:79.2%"></div></div><span class="v">9.6장</span></div>
+      <div class="row"><span>1명 · 24시간 (3교대)</span><div class="track"><div class="fill" style="width:60%"></div><div class="mark" style="left:79.2%"></div></div><span class="v">14.4장</span></div>
+      <div class="row"><span>3명 · 8시간</span><div class="track"><div class="fill" style="width:60%"></div><div class="mark" style="left:79.2%"></div></div><span class="v">14.4장</span></div>
+      <div class="row"><span>4명 · 8시간</span><div class="track"><div class="fill a" style="width:80%"></div><div class="mark" style="left:79.2%"></div></div><span class="v">19.2장</span></div>
+    </div>
+    <p class="legend2"><span><i></i>19장: 프린터 19대가 모두 하루에 판 한 장씩 끝내는 경우 (예시)</span><span>막대 끝 = 24장</span></p>
+    <p class="note">19장은 프린터가 모두 하루에 판 한 장씩 끝낼 때의 상한이다. 실제 판 수는 주문량으로 정해지며 이보다 훨씬 적을 수 있다. 근무 시간은 C-3에서 정한다.</p>
+  </div>
+  <div class="calc">
+    <h3>손계산: 들어오는 주문으로 다시 보면</h3>
+    <p>주문은 하루 0.57~1.86건이다 (<a href="#s01-1">01-1</a>). 가장 바쁜 분기에도 주문 하나가 평균 판 2.6장(4.8장 ÷ 1.86건) 넘게 써야 오퍼레이터 1명이 넘친다. 주문당 판 수는 아직 근거가 없다.</p>
+    <p>평균 부하에 여유가 있어도 근무 시간 밖에는 판을 꺼낼 사람이 없다.</p>
+    <p class="f">E[W](평균 기다림) = (24 − H(하루 근무 시간))² ÷ 48</p>
+    <div class="bars wide" role="img" aria-label="하루 근무 시간별 평균 기다림">
+      <div class="row"><span>8시간 근무 (As-Is · A1 · A2)</span><div class="track"><div class="fill a" style="width:88.9%"></div></div><span class="v">5.3시간</span></div>
+      <div class="row"><span>16시간 2교대 (A3)</span><div class="track"><div class="fill" style="width:22.2%"></div></div><span class="v">1.3시간</span></div>
+    </div>
+    <p class="note">끝나는 시각이 하루 중 고르게 퍼진다고 본 어림 계산이다. 사람을 같은 시간대에 늘리는 A1 · A2는 이 기다림을 줄이지 못한다. 풀이는 <a href="#improve-cap">병목 손계산</a>에 있다.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>오퍼레이터</th><th>근무</th><th>인건비 (As-Is = 1)</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td class="n">1명</td><td>기본 근무 (C-3)</td><td class="n">1</td></tr>
+    <tr><td>A1</td><td class="n">2명</td><td>기본 근무</td><td class="n">2</td></tr>
+    <tr><td>A2</td><td class="n">3명</td><td>기본 근무</td><td class="n">3</td></tr>
+    <tr><td>A3</td><td class="n">1명씩</td><td>2교대 (근무 시간 2배)</td><td class="n">2</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul>
+      <li>정시 납기율 <span class="up">↑</span>, 평균 리드타임 <span class="up">↓</span></li>
+      <li>프린터가 오퍼레이터를 기다린 시간 <span class="up">↓</span> (03-2 · 03-6)</li>
+      <li>프린터 가동률 <span class="up">↑</span>, 오퍼레이터 이용률</li>
+      <li>병목 위치: 가장 많이 기다리는 자원이 어디로 옮겨 가는지</li></ul></div>
+    <div><h3>고정할 것</h3><ul><li>주문 도착, 프린터 대수, 다른 인원</li><li>출력 시작 조건, 대기열 규칙</li></ul>
+    <h3>비용과 함께 볼 것</h3><p>늘어난 인건비 ÷ 정시 납기율 상승폭 = 1%p 올리는 데 드는 비용. A1(2명이 같은 시간에)과 A3(1명씩 2교대)은 인건비가 같으므로, 둘을 비교하면 "사람을 늘릴지, 근무를 늘릴지"를 가릴 수 있다. 밤에 출력이 끝난 프린터를 아침까지 묶어 두는지가 둘의 차이를 만든다.</p></div>
+  </div>
+</article>
+
+<!-- ───────── B ───────── -->
+<article class="ipage" data-p="improve-b" data-t="실험 B · 출력 시작 조건">
+  <span class="tag a">실험 B · 2순위</span>
+  <h1>출력 시작 조건</h1>
+  <p><a class="lk" href="#s02-3">02-3 판 구성·Job 분할</a></p>
+  <div class="glance"><div><small>문제</small>30% · 12시간 · 48시간에 근거가 없다</div><div><small>바꿀 것</small>채움 20~70%, 기다림 6~24시간</div><div><small>핵심 지표</small>리드타임, 판 채움률, 찍은 판 수</div><div><small>추가 비용</small>없음</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>판 바닥이 30% 이상 차면 출력을 시작하고, 아니면 12시간 넘게 기다린 주문이나 납기가 48시간 안으로 남은 주문이 있을 때만 시작한다. 덜 채우고 빨리 찍으면 판이 많아져 프린터와 오퍼레이터가 붐비고, 많이 채우려 하면 주문이 판을 기다린다.</p></div>
+    <div><h3>가설</h3><p>채움 기준에 따른 리드타임은 U자 모양이다. 지금 30%가 바닥 근처인지, 더 낮추거나 높여야 하는지 확인한다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: 판 한 장의 고정 시간</h3>
+    <p>판 설치 20분 + 분말 준비 10분 + 청소 10분(30분 ÷ 3장) + 예열 60분 + 냉각 60분 + 판 꺼내기 60분 = <b>F(판 고정 시간) = 220분</b>, 여기에 출력 기본 시간(근거 필요)이 더해진다.</p>
+    <p class="f">부품 하나가 떠안는 고정 시간 = F(판 고정 시간) ÷ n(판 위 부품 수)</p>
+    <div class="bars" role="img" aria-label="판 위 부품 수에 따른 부품 하나당 고정 시간">
+      <div class="row"><span>부품 1개</span><div class="track"><div class="fill a" style="width:100%"></div></div><span class="v">220분</span></div>
+      <div class="row"><span>2개</span><div class="track"><div class="fill a" style="width:50%"></div></div><span class="v">110분</span></div>
+      <div class="row"><span>4개</span><div class="track"><div class="fill" style="width:25%"></div></div><span class="v">55분</span></div>
+      <div class="row"><span>8개</span><div class="track"><div class="fill" style="width:12.5%"></div></div><span class="v">27.5분</span></div>
+      <div class="row"><span>12개</span><div class="track"><div class="fill" style="width:8.3%"></div></div><span class="v">18.3분</span></div>
+    </div>
+    <p class="note">판을 적게 채울수록 부품 하나가 떠안는 시간이 빠르게 커진다. 220분 중 100분은 오퍼레이터 시간이라 실험 A와 이어진다.</p>
+  </div>
+  <div class="fig" aria-label="개념도: 채움 기준에 따른 리드타임"><svg viewBox="0 0 620 300" role="img"><title>개념도: 채움 기준이 높을수록 판을 기다리는 시간은 늘고 붐빔은 줄어, 둘을 더한 리드타임이 U자 모양이 된다</title>
+        <line x1="60" y1="250" x2="590" y2="250" stroke="currentColor" stroke-width="1.5"/><line x1="60" y1="250" x2="60" y2="20" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M70.0,241.4 L76.4,241.4 L82.8,241.3 L89.1,241.2 L95.5,241.1 L101.9,240.9 L108.2,240.7 L114.6,240.4 L121.0,240.1 L127.4,239.8 L133.8,239.4 L140.1,239.0 L146.5,238.5 L152.9,238.0 L159.2,237.5 L165.6,236.9 L172.0,236.3 L178.4,235.6 L184.8,234.9 L191.1,234.2 L197.5,233.4 L203.9,232.6 L210.2,231.7 L216.6,230.8 L223.0,229.8 L229.4,228.9 L235.8,227.8 L242.1,226.8 L248.5,225.7 L254.9,224.5 L261.2,223.3 L267.6,222.1 L274.0,220.9 L280.4,219.5 L286.8,218.2 L293.1,216.8 L299.5,215.4 L305.9,213.9 L312.2,212.4 L318.6,210.9 L325.0,209.3 L331.4,207.7 L337.8,206.0 L344.1,204.3 L350.5,202.6 L356.9,200.8 L363.3,198.9 L369.6,197.1 L376.0,195.2 L382.4,193.2 L388.8,191.2 L395.1,189.2 L401.5,187.1 L407.9,185.0 L414.2,182.9 L420.6,180.7 L427.0,178.5 L433.4,176.2 L439.7,173.9 L446.1,171.5 L452.5,169.2 L458.9,166.7 L465.2,164.3 L471.6,161.8 L478.0,159.2 L484.4,156.6 L490.8,154.0 L497.1,151.3 L503.5,148.6 L509.9,145.9 L516.2,143.1 L522.6,140.2 L529.0,137.4 L535.4,134.5 L541.8,131.5 L548.1,128.5 L554.5,125.5 L560.9,122.4 L567.2,119.3 L573.6,116.2 L580.0,113.0" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
+        <path d="M70.0,20.7 L76.4,41.5 L82.8,58.9 L89.1,73.6 L95.5,86.2 L101.9,97.1 L108.2,106.7 L114.6,115.1 L121.0,122.6 L127.4,129.3 L133.8,135.3 L140.1,140.8 L146.5,145.8 L152.9,150.3 L159.2,154.4 L165.6,158.3 L172.0,161.8 L178.4,165.1 L184.8,168.1 L191.1,170.9 L197.5,173.6 L203.9,176.0 L210.2,178.3 L216.6,180.5 L223.0,182.5 L229.4,184.5 L235.8,186.3 L242.1,188.0 L248.5,189.6 L254.9,191.2 L261.2,192.7 L267.6,194.1 L274.0,195.4 L280.4,196.7 L286.8,197.9 L293.1,199.0 L299.5,200.1 L305.9,201.2 L312.2,202.2 L318.6,203.2 L325.0,204.1 L331.4,205.0 L337.8,205.9 L344.1,206.7 L350.5,207.5 L356.9,208.3 L363.3,209.0 L369.6,209.8 L376.0,210.5 L382.4,211.1 L388.8,211.8 L395.1,212.4 L401.5,213.0 L407.9,213.6 L414.2,214.2 L420.6,214.7 L427.0,215.3 L433.4,215.8 L439.7,216.3 L446.1,216.8 L452.5,217.2 L458.9,217.7 L465.2,218.1 L471.6,218.6 L478.0,219.0 L484.4,219.4 L490.8,219.8 L497.1,220.2 L503.5,220.6 L509.9,221.0 L516.2,221.3 L522.6,221.7 L529.0,222.0 L535.4,222.4 L541.8,222.7 L548.1,223.0 L554.5,223.3 L560.9,223.6 L567.2,223.9 L573.6,224.2 L580.0,224.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 4"/>
+        <path d="M70.0,12.1 L76.4,32.9 L82.8,50.2 L89.1,64.8 L95.5,77.3 L101.9,88.0 L108.2,97.3 L114.6,105.5 L121.0,112.7 L127.4,119.1 L133.8,124.7 L140.1,129.8 L146.5,134.3 L152.9,138.3 L159.2,141.9 L165.6,145.2 L172.0,148.1 L178.4,150.7 L184.8,153.0 L191.1,155.1 L197.5,156.9 L203.9,158.6 L210.2,160.0 L216.6,161.3 L223.0,162.4 L229.4,163.3 L235.8,164.1 L242.1,164.8 L248.5,165.3 L254.9,165.7 L261.2,166.0 L267.6,166.2 L274.0,166.2 L280.4,166.2 L286.8,166.1 L293.1,165.9 L299.5,165.5 L305.9,165.1 L312.2,164.6 L318.6,164.1 L325.0,163.4 L331.4,162.7 L337.8,161.9 L344.1,161.0 L350.5,160.1 L356.9,159.1 L363.3,158.0 L369.6,156.8 L376.0,155.6 L382.4,154.3 L388.8,153.0 L395.1,151.6 L401.5,150.2 L407.9,148.6 L414.2,147.1 L420.6,145.4 L427.0,143.7 L433.4,142.0 L439.7,140.2 L446.1,138.3 L452.5,136.4 L458.9,134.4 L465.2,132.4 L471.6,130.3 L478.0,128.2 L484.4,126.0 L490.8,123.8 L497.1,121.5 L503.5,119.2 L509.9,116.8 L516.2,114.4 L522.6,111.9 L529.0,109.4 L535.4,106.8 L541.8,104.2 L548.1,101.5 L554.5,98.8 L560.9,96.1 L567.2,93.3 L573.6,90.4 L580.0,87.5" fill="none" stroke="var(--back)" stroke-width="3"/>
+        <line x1="197.5" y1="250" x2="197.5" y2="28" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+        <text x="203.5" y="36">지금 30%</text>
+        <circle cx="274.0" cy="166.2" r="4" fill="var(--back)"/>
+        <text x="282.0" y="144.2" text-anchor="start" style="fill:var(--back)">바닥 (위치는 모름)</text>
+        
+        <g transform="translate(330,30)"><line x1="0" y1="-4" x2="34" y2="-4" stroke="var(--back)" stroke-width="3"/><text x="42" y="0" style="fill:var(--back);font-weight:700">리드타임 (아래 둘의 합)</text>
+        <line x1="0" y1="18" x2="34" y2="18" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/><text x="42" y="22">판을 기다리는 시간</text>
+        <line x1="0" y1="40" x2="34" y2="40" stroke="currentColor" stroke-width="2" stroke-dasharray="2 4"/><text x="42" y="44">프린터 · 오퍼레이터 붐빔</text></g>
+        <text x="325" y="282" text-anchor="middle">출력 시작 채움 기준 (%) →</text>
+        <text x="20" y="140" transform="rotate(-90 20 140)" text-anchor="middle">시간 →</text>
+      </svg>
+    <p class="note">개념도 — 실험 전 예상 모양이다. 실제 바닥 위치는 실험으로 찾는다.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <p>두 기준을 한꺼번에 다 바꾸면 조합이 12개가 되므로, 채움 기준을 먼저 바꾸고 가장 좋은 값에서 기다림 기준을 바꾼다.</p>
+  <div class="tw"><table class="tbl"><thead><tr><th>단계</th><th>시나리오</th><th>채움 기준</th><th>기다림 기준</th></tr></thead><tbody>
+    <tr><td>1단계</td><td>B1 · As-Is · B2 · B3</td><td>20% · <b>30%</b> · 50% · 70%</td><td>12시간 · 48시간 (그대로)</td></tr>
+    <tr><td>2단계</td><td>B4 · B5</td><td>1단계에서 가장 좋은 값</td><td>6시간 · 24시간</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul>
+      <li>평균 리드타임 <span class="up">↓</span>, 정시 납기율 <span class="up">↑</span></li>
+      <li>판 평균 채움률 <span class="up">↑</span>, 찍은 판 수 <span class="up">↓</span></li>
+      <li>주문이 판을 기다린 시간 (02-3)</li>
+      <li>프린터 가동률, 오퍼레이터 이용률</li></ul></div>
+    <div><h3>고정할 것</h3><ul><li>오퍼레이터 1명, 대기열 규칙</li><li>"36시간 넘게 기다린 주문은 어디든 올린다" 규칙</li></ul>
+    <h3>비용과 함께 볼 것</h3><p>판 수가 줄면 판마다 드는 아르곤 · 전력 · 청소가 줄어든다. 추가 비용이 없으므로 리드타임이 나빠지지 않는 범위에서 판 수를 가장 줄이는 값이 답이다.</p></div>
+  </div>
+</article>
+
+<!-- ───────── C ───────── -->
+<article class="ipage" data-p="improve-c" data-t="실험 C · 대기열 순서 규칙">
+  <span class="tag a">실험 C · 3순위</span>
+  <h1>대기열 순서 규칙</h1>
+  <p><a class="lk" href="#s02-1">02-1 대기열 순서</a><a class="lk" href="#s03-7">03-7 재출력</a><a class="lk" href="#s05-6">05-6 재출력</a></p>
+  <div class="glance"><div><small>문제</small>다른 규칙과 비교한 적이 없다</div><div><small>바꿀 것</small>먼저 온 순, 짧은 순, 여유 시간 순</div><div><small>핵심 지표</small>정시 납기율, 평균 · 최대 지각</div><div><small>추가 비용</small>없음</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>지금은 긴급 주문이 먼저, 그다음 납기가 빠른 순이다. 다른 규칙과 비교한 적이 없고, 긴급 우선이 보통 주문을 얼마나 늦추는지도 모른다. 재출력 주문(03-7 · 05-6)도 같은 규칙으로 줄을 선다.</p></div>
+    <div><h3>가설</h3><p>납기 빠른 순은 가장 늦는 주문을 줄이는 데 유리하고, 출력 시간이 짧은 순은 평균 리드타임을 줄이는 대신 긴 주문을 계속 뒤로 미룰 수 있다. 판 구성(02-3)이 함께 움직이므로 이론과 다른 결과가 나올 수 있어 확인이 필요하다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>예시: 같은 주문 3건, 순서만 바꾸면</h3>
+    <p>프린터 1대, 판 구성은 무시한 단순 예시. 주문 <b>가</b>(출력 3일, 납기 4일) · <b>나</b>(1일, 납기 2일) · <b>다</b>(2일, 납기 6일)가 이 순서로 들어왔다.</p>
+    <div class="gt">
+      <div class="row"><span></span><div class="axis"><span style="left:0">0일</span><span style="left:16.7%">1</span><span style="left:33.3%">2</span><span style="left:50%">3</span><span style="left:66.7%">4</span><span style="left:83.3%">5</span><span style="left:100%">6</span></div></div>
+      <div class="row"><span>먼저 온 순</span><div class="lane"><div class="blk" style="left:0;width:50%">가</div><div class="blk late" style="left:50%;width:16.7%" title="나: 2일 늦음">나</div><div class="blk" style="left:66.7%;width:33.3%">다</div></div></div>
+      <div class="row"><span>납기 빠른 순 (지금)</span><div class="lane"><div class="blk" style="left:0;width:16.7%">나</div><div class="blk" style="left:16.7%;width:50%">가</div><div class="blk" style="left:66.7%;width:33.3%">다</div></div></div>
+      <div class="row"><span>출력 짧은 순</span><div class="lane"><div class="blk" style="left:0;width:16.7%">나</div><div class="blk" style="left:16.7%;width:33.3%">다</div><div class="blk late" style="left:50%;width:50%" title="가: 2일 늦음">가</div></div></div>
+    </div>
+    <p class="legend2"><span><b class="lateKey"></b>납기를 넘긴 주문 (먼저 온 순의 나, 출력 짧은 순의 가 — 둘 다 2일 늦음)</span></p>
+    <div class="tw"><table class="tbl" style="max-width:640px"><thead><tr><th>규칙</th><th>늦은 주문</th><th>가장 늦은 지각</th><th>평균 완료 시점</th></tr></thead><tbody>
+      <tr><td>먼저 온 순</td><td class="n">1건</td><td class="n">2일</td><td class="n">4.33일</td></tr>
+      <tr><td><b>납기 빠른 순 (지금)</b></td><td class="n"><b>0건</b></td><td class="n"><b>0일</b></td><td class="n">3.67일</td></tr>
+      <tr><td>출력 짧은 순</td><td class="n">1건</td><td class="n">2일</td><td class="n"><b>3.33일</b></td></tr>
+    </tbody></table></div>
+    <p class="note">납기 빠른 순은 지각을, 출력 짧은 순은 평균 완료 시점을 가장 줄였다. 어느 쪽이 나은지는 무엇을 목표로 삼는지에 달렸다. 실제 공장은 프린터 19대에 판 구성까지 있어 결과가 달라질 수 있다.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>규칙</th><th>긴급 우선</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td>납기 빠른 순</td><td>켬</td></tr>
+    <tr><td>C1</td><td>먼저 온 순</td><td>켬</td></tr>
+    <tr><td>C2</td><td>출력 시간 짧은 순</td><td>켬</td></tr>
+    <tr><td>C3</td><td>여유 시간 짧은 순 — 납기 − 지금 − 남은 작업 시간</td><td>켬</td></tr>
+    <tr><td>C4</td><td>납기 빠른 순</td><td>끔</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul>
+      <li>정시 납기율 <span class="up">↑</span>, 평균 지각 시간 <span class="up">↓</span>, 가장 늦은 지각 <span class="up">↓</span></li>
+      <li>긴급 주문과 보통 주문의 정시 납기율을 따로</li>
+      <li>평균 리드타임 <span class="up">↓</span>, 판 평균 채움률</li></ul></div>
+    <div><h3>고정할 것</h3><ul><li>오퍼레이터 1명, 출력 시작 조건 30% · 12시간 · 48시간</li></ul>
+    <h3>비용과 함께 볼 것</h3><p>추가 비용이 없다. 정시 납기율이 오르는 규칙이 있으면 바로 바꿀 수 있는 개선이다. C4는 긴급 우선이 보통 주문에 주는 부담을 숫자로 보여 준다.</p></div>
+  </div>
+</article>
+
+<!-- ───────── D ───────── -->
+<article class="ipage" data-p="improve-d" data-t="후보 D · 프린터 배정 규칙">
+  <span class="tag">후보 D</span>
+  <h1>프린터 배정 규칙</h1>
+  <p><a class="lk" href="#s02-2">02-2 프린터 고르기</a></p>
+  <div class="glance"><div><small>문제</small>기종 고르는 규칙에 따라 기종별 대기가 달라진다</div><div><small>바꿀 것</small>먼저 비는 프린터, 고치기 전 규칙</div><div><small>핵심 지표</small>기종별 가동률 · 대기 시간</div><div><small>추가 비용</small>없음</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>지금 규칙은 "들어가는 기종 중 판이 가장 작은 것"이다(오류를 고친 규칙). 이 규칙은 판 낭비는 적지만, 큰 부품이 들어갈 수 있는 기종이 적어 특정 기종에 줄이 몰릴 수 있다.</p></div>
+    <div><h3>가설</h3><p>작은 판 우선은 판 낭비를 줄이지만, 비어 있는 큰 프린터를 두고 작은 프린터를 기다리게 만들 수 있다. 기다림이 길 때는 먼저 비는 프린터를 쓰는 편이 리드타임에 유리할 수 있다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: 높이별로 쓸 수 있는 기종</h3>
+    <div class="tw"><table class="tbl" style="max-width:660px"><thead><tr><th>부품 높이</th><th>들어가는 기종</th><th>쓸 수 있는 대수</th></tr></thead><tbody>
+      <tr><td>400mm 이하</td><td>S400 · S450 · S600 · S800</td><td class="n">19대</td></tr>
+      <tr><td>400 ~ 500mm</td><td>S450 · S600 · S800</td><td class="n">7대</td></tr>
+      <tr><td>500 ~ 650mm</td><td>S600 · S800</td><td class="n">5대</td></tr>
+      <tr><td>650 ~ 850mm</td><td>S600</td><td class="n">2대</td></tr>
+    </tbody></table></div>
+    <p class="note">바닥 크기 조건은 뺀 값. 높이 650mm가 넘는 부품은 S600 2대에만 들어가므로 이런 부품이 많으면 S600 앞에 줄이 생긴다.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>규칙</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td>들어가는 기종 중 판이 가장 작은 것</td></tr>
+    <tr><td>D1</td><td>들어가는 빈 프린터 중 가장 먼저 빈 것</td></tr>
+    <tr><td>D2</td><td>작은 판 우선, 단 기다림이 12시간을 넘으면 들어가는 아무 빈 프린터</td></tr>
+    <tr><td>D0 (비교용)</td><td>고치기 전 규칙 — S400에 안 들어가면 S800 (높이가 안 맞으면 S600으로 돌림)</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul><li>기종별 가동률, 기종별 대기 시간</li><li>큰 부품(높이 500mm 초과) 주문의 리드타임 <span class="up">↓</span></li><li>판 평균 채움률</li></ul></div>
+    <div><h3>비용과 함께 볼 것</h3><p>비용은 없다. D0과 As-Is를 비교하면 오류를 고친 효과가 숫자로 남는다.</p></div>
+  </div>
+</article>
+
+<!-- ───────── E ───────── -->
+<article class="ipage" data-p="improve-e" data-t="후보 E · 분말 발주 기준·재사용">
+  <span class="tag">후보 E</span>
+  <h1>분말 발주 기준 · 재사용</h1>
+  <p><a class="lk" href="#s03-1">03-1 분말 투입</a><a class="lk" href="#s04-1">04-1 분말 털기</a></p>
+  <div class="glance"><div><small>문제</small>발주 기준 100kg에 근거가 없다</div><div><small>바꿀 것</small>50~200kg, 분말 재사용 켜기</div><div><small>핵심 지표</small>품절 대기 시간, 평균 재고량</div><div><small>추가 비용</small>재고 유지비 · 분말비</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>소재별 재고가 100kg 아래로 내려가면 발주하고, 6시간 뒤 보관 용량 500kg까지 채워진다. 털어 낸 분말은 다시 쓰지 않는다(04-1, 선택 갈래).</p></div>
+    <div><h3>가설</h3><p>발주 기준이 너무 낮으면 입고 전에 바닥나 판이 기다리고, 너무 높으면 재고를 많이 들고 있게 된다. 재사용을 켜면 같은 기준에서도 품절이 줄고 분말비가 줄어든다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: 재주문점</h3>
+    <p class="f">s(재주문점) = d(시간당 분말 사용량) × L(입고 시간, 6시간) + SS(안전재고)</p>
+    <p>안전재고를 0으로 보면, 100kg로 입고 6시간을 버티려면 d(시간당 사용량)가 <b>100 ÷ 6 ≈ 16.7kg 이하</b>여야 한다. 시간당 사용량은 판 수와 판마다 넣는 분말 양(03-1)으로 정해진다.</p>
+    <p class="note">소재가 여러 개면 소재마다 따로 계산한다. 사용량이 적은 소재는 기준을 낮추고, 많은 소재는 올리는 것이 맞을 수 있다.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>발주 기준</th><th>분말 재사용</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td class="n">100kg</td><td>끔</td></tr>
+    <tr><td>E1 · E2 · E3</td><td class="n">50 · 150 · 200kg</td><td>끔</td></tr>
+    <tr><td>E4</td><td class="n">100kg</td><td>켬 (회수율 근거 필요)</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul><li>분말이 모자라 판이 기다린 시간 <span class="up">↓</span></li><li>평균 재고량, 발주 횟수</li><li>분말 구입량 · 분말비 <span class="up">↓</span></li></ul></div>
+    <div><h3>비용과 함께 볼 것</h3><p>재고 유지비(평균 재고 × kg당 보관 비용)와 품절로 늦어진 시간을 나란히 본다. 단가는 근거 필요.</p></div>
+  </div>
+</article>
+
+<!-- ───────── F ───────── -->
+<article class="ipage" data-p="improve-f" data-t="후보 F · 외부 CT 기간">
+  <span class="tag">후보 F</span>
+  <h1>외부 CT 기간</h1>
+  <p><a class="lk" href="#s05-3">05-3 추가 검사 (외부)</a><a class="lk" href="#s01-2">01-2 납기</a></p>
+  <div class="glance"><div><small>문제</small>CT 주문은 외주 기간이 리드타임 대부분</div><div><small>바꿀 것</small>더 빠른 업체, CT 장비 도입</div><div><small>핵심 지표</small>CT 주문의 리드타임 · 정시 납기율</div><div><small>추가 비용</small>장비비 또는 외주비 차이</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>CT 검사 수준 주문은 외부에 맡겨 7~9일을 기다린다(05-3). 보통 납기가 10일(01-2)이라 외주 CT만으로 납기의 대부분을 쓴다.</p></div>
+    <div><h3>가설</h3><p>CT 주문은 나머지 공정이 조금만 밀려도 지각한다. 외주 기간을 줄이면 CT 주문의 정시 납기율이 크게 오르지만, 전체에서 CT 주문 비율이 낮으면 전체 효과는 작다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: 납기 중 외주 CT가 차지하는 몫</h3>
+    <p class="f">외주 몫 = 외주 기간 ÷ 납기 = 7~9일 ÷ 10일 = <b>70~90%</b></p>
+    <p>나머지 공정(대기 · 출력 · 후처리 · 검사 · 포장)은 1~3일 안에 끝나야 한다. 짧은 납기(7일)면 여유가 0일까지 줄어든다.</p>
+    <p class="note">CT 주문은 3일 안에 끝낼 수 없으므로, 01-2 규칙대로면 긴급 주문이 될 수 없다. 이 규칙이 모델에서 지켜지는지도 확인한다.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>CT 방식</th><th>기간</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td>외주</td><td>7~9일</td></tr>
+    <tr><td>F1</td><td>더 빠른 외주 업체</td><td>3~5일 (근거 필요)</td></tr>
+    <tr><td>F2</td><td>CT 장비 직접 도입</td><td>검사 시간 근거 필요</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul><li>CT 주문의 리드타임 <span class="up">↓</span> · 정시 납기율 <span class="up">↑</span></li><li>전체 정시 납기율</li></ul></div>
+    <div><h3>비용과 함께 볼 것</h3><p>장비 도입은 한 해 감가상각비 ÷ 한 해 CT 주문 수로 주문당 비용을 내서 외주비와 비교한다. 단가는 근거 필요.</p></div>
+  </div>
+</article>
+
+<!-- ───────── G ───────── -->
+<article class="ipage" data-p="improve-g" data-t="후보 G · HIP 직접 · 외주">
+  <span class="tag">후보 G</span>
+  <h1>HIP 직접 · 외주</h1>
+  <p><a class="lk" href="#s04-5">04-5 HIP</a><a class="lk" href="#s04-4">04-4 서포트 제거</a></p>
+  <div class="glance"><div><small>문제</small>장비 1대, 장비 목록에 없어 외주일 수도</div><div><small>바꿀 것</small>2대, 외주, 여러 묶음 함께 넣기</div><div><small>핵심 지표</small>HIP 대기 시간, HIP 주문 리드타임</div><div><small>추가 비용</small>장비비 · 외주비</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>HIP는 장비 1대로 묶음마다 4시간이고, 한 번에 한 묶음만 넣는다(04-5). 링크솔루션 장비 목록에 없어 실제로는 외주일 수 있다.</p></div>
+    <div><h3>가설</h3><p>HIP 묶음이 몰리면 1대 앞에 줄이 생긴다. 여러 묶음을 함께 넣으면 장비를 늘리지 않고도 대기를 줄일 수 있다. 외주로 바꾸면 줄은 사라지지만 운송 기간이 붙는다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: HIP 1대의 하루 처리량</h3>
+    <p class="f">ρ(HIP 이용률) = λ(하루 HIP 묶음 수) × 4시간 ÷ 24시간</p>
+    <p>24시간 돌려도 1대는 <b>하루 6묶음</b>이 한계다. 넣고 꺼내는 데 사람이 필요해 근무 시간에만 돌리면 더 적다(8시간이면 2묶음).</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>방식</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td>장비 1대, 한 번에 한 묶음</td></tr>
+    <tr><td>G1</td><td>장비 1대, 한 번에 여러 묶음 (용량 근거 필요)</td></tr>
+    <tr><td>G2</td><td>장비 2대</td></tr>
+    <tr><td>G3</td><td>외주 (기간 근거 필요)</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul><li>HIP 앞 대기 시간 <span class="up">↓</span>, HIP 장비 가동률</li><li>HIP 주문의 리드타임 <span class="up">↓</span> · 정시 납기율 <span class="up">↑</span></li></ul></div>
+    <div><h3>비용과 함께 볼 것</h3><p>장비비 · 가스비와 외주비를 주문당으로 맞춰 비교한다. 단가는 근거 필요.</p></div>
+  </div>
+</article>
+
+<!-- ───────── H ───────── -->
+<article class="ipage" data-p="improve-h" data-t="후보 H · AMR 대수">
+  <span class="tag">후보 H · 붙일 경우</span>
+  <h1>AMR 대수</h1>
+  <p><a class="lk" href="#sc-1">C-1 이동</a></p>
+  <div class="glance"><div><small>문제</small>이동이 12분 고정이고 이동 수단이 없다</div><div><small>바꿀 것</small>AMR 1 · 2 · 3대</div><div><small>핵심 지표</small>이동 대기 시간, AMR 가동률</div><div><small>추가 비용</small>장비비</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>지금은 공정 사이 이동을 "기본 12분"으로만 두어, 옮길 수단이 바쁘면 기다린다는 사실이 빠져 있다.</p></div>
+    <div><h3>가설</h3><p>AMR이 적으면 공정이 끝난 묶음이 AMR을 기다리며 리드타임이 늘어난다. 어느 대수부터는 더 늘려도 효과가 없다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: 필요한 AMR 대수</h3>
+    <p class="f">필요 대수 ≥ m(하루 이동 횟수) × t(1회 이동 시간) ÷ H(하루 운행 시간)</p>
+    <p>1회 12분, 8시간 운행이면 AMR 1대는 <b>하루 40번</b> 옮길 수 있다(24시간이면 120번). 하루 이동 횟수 m(이동 횟수)은 묶음 수 × 묶음당 이동 수로 센다.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>이동 방식</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td>이동 12분 고정 (기다림 없음)</td></tr>
+    <tr><td>H1 · H2 · H3</td><td>AMR 1 · 2 · 3대, 이동 시간 = 거리 ÷ 속도 + 싣고 내리기</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul><li>AMR을 기다린 시간 <span class="up">↓</span>, AMR 가동률</li><li>평균 리드타임 <span class="up">↓</span></li></ul></div>
+    <div><h3>비용과 함께 볼 것</h3><p>AMR 한 대 값과 리드타임 감소를 나란히 본다. 거리 · 속도 · 가격은 근거 필요.</p></div>
+  </div>
+</article>
+
+<!-- ───────── I ───────── -->
+<article class="ipage" data-p="improve-i" data-t="후보 I · 열처리 오븐">
+  <span class="tag">후보 I</span>
+  <h1>열처리 오븐</h1>
+  <p><a class="lk" href="#s04-2">04-2 응력 제거 열처리</a><a class="lk" href="#improve-cap">병목 손계산</a></p>
+  <div class="glance"><div><small>문제</small>오븐 1대가 판 1장씩 4시간, 하루 6장이 한계</div><div><small>바꿀 것</small>한 번에 2 · 4장, 오븐 2대</div><div><small>핵심 지표</small>오븐 앞 대기 시간, 오븐 가동률</div><div><small>추가 비용</small>함께 넣기는 없음, 2대는 장비비</div></div>
+  <div class="box2">
+    <div><h3>문제</h3><p>오븐은 1대이고 한 번에 판 1장만 넣는다. 도는 중에는 판을 더 넣지 않는다. 열처리가 4시간이라 24시간 내내 돌려도 하루 6장이다. 병목 손계산에서 오퍼레이터 다음으로 낮은 처리 능력이다 (분포가 정해지지 않은 분말 털기는 빼고 견주었다).</p></div>
+    <div><h3>가설</h3><p>지금 인원에서는 오븐이 막히지 않는다. 오퍼레이터를 늘려 판이 더 많이 나오면(실험 A) 오븐 앞에 줄이 생긴다. 여러 판을 함께 넣으면 장비를 늘리지 않고 줄을 없앨 수 있다.</p></div>
+  </div>
+  <div class="calc">
+    <h3>손계산: 오븐의 하루 처리 능력</h3>
+    <p class="f">ρ(오븐 이용률) = λ(하루 판 수) × 4시간 ÷ (k(한 번에 넣는 판 수) × c(오븐 수) × 24시간)</p>
+    <div class="bars wide" role="img" aria-label="오븐 설정별 하루 처리 능력">
+      <div class="row"><span>1대 · 한 번에 1장 (지금)</span><div class="track"><div class="fill a" style="width:25%"></div></div><span class="v">6장</span></div>
+      <div class="row"><span>1대 · 한 번에 2장</span><div class="track"><div class="fill" style="width:50%"></div></div><span class="v">12장</span></div>
+      <div class="row"><span>2대 · 한 번에 1장</span><div class="track"><div class="fill" style="width:50%"></div></div><span class="v">12장</span></div>
+      <div class="row"><span>1대 · 한 번에 4장</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">24장</span></div>
+    </div>
+    <p class="note">함께 넣는 판 수는 오븐 안 크기가 정한다. S800 판은 800 × 800mm라 작은 판과 같은 수를 넣을 수 없다. 오븐 크기는 근거 필요.</p>
+  </div>
+  <h3>바꿔 볼 값</h3>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>오븐</th><th>넣는 규칙</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td>1대</td><td>한 번에 1장</td></tr>
+    <tr><td>I1</td><td>1대</td><td>기다리는 판이 있으면 최대 2장까지 함께 넣는다. 모일 때까지 기다리지는 않는다</td></tr>
+    <tr><td>I2</td><td>1대</td><td>최대 4장까지 함께 넣는다</td></tr>
+    <tr><td>I3</td><td>2대</td><td>한 번에 1장</td></tr>
+  </tbody></table></div>
+  <div class="box2">
+    <div><h3>볼 지표</h3><ul><li>오븐 앞 대기 시간 <span class="up">↓</span>, 오븐 가동률</li><li>평균 리드타임 <span class="up">↓</span>, 정시 납기율 <span class="up">↑</span></li></ul>
+    <h3>고정할 것</h3><ul><li>실험 A에서 고른 오퍼레이터 인원 · 근무</li></ul></div>
+    <div><h3>비용과 함께 볼 것</h3><p>함께 넣기(I1 · I2)는 규칙만 바꾸므로 비용이 없다. 2대(I3)는 장비비가 든다. I1과 I3은 처리 능력이 같으므로, 둘의 결과가 비슷하면 장비를 사지 않아도 된다는 근거가 된다.</p>
+    <h3>언제 보는가</h3><p>As-Is에서 오븐 가동률이 낮으면 이 실험은 건너뛴다. 실험 A에서 인원을 늘린 뒤 오븐 앞 대기가 늘어날 때 본다.</p></div>
+  </div>
+</article>
+
+<!-- ───────── 공통 규칙 ───────── -->
+<article class="ipage" data-p="improve-rule" data-t="공통 실험 규칙">
+  <span class="tag">공통</span>
+  <h1>공통 실험 규칙</h1>
+  <p class="lead">모든 실험을 같은 방식으로 비교한다. 이 순서대로 하면 "왜 이 결과를 믿을 수 있는가"에 답할 수 있다.</p>
+  <ol class="steps">
+    <li><b class="no">1</b><div><strong>한 번에 하나만 바꾼다</strong><p>나머지는 As-Is 그대로 둬야 차이가 그 개선안 때문이라고 말할 수 있다.</p></div></li>
+    <li><b class="no">2</b><div><strong>같은 주문 흐름을 쓴다</strong><p>모든 시나리오에 같은 난수를 쓰면 차이가 규칙 때문인지 운 때문인지 가려진다.</p></div></li>
+    <li><b class="no">3</b><div><strong>시작 구간을 버린다</strong><p>공장이 텅 빈 상태로 시작하는 영향이 사라진 뒤부터 센다.</p></div></li>
+    <li><b class="no">4</b><div><strong>여러 번 반복한다</strong><p>평균과 95% 신뢰구간으로 말한다.</p><span class="f">x̄(평균) ± t(t분포 값, 자유도 n−1) × s(표준편차) ÷ √n(반복 횟수)</span></div></li>
+    <li><b class="no">5</b><div><strong>개선율을 같은 식으로 낸다</strong><span class="f">개선율 = (As-Is 값 − To-Be 값) ÷ As-Is 값 × 100</span><span class="f">비율 지표는 차이를 %p로: To-Be 값 − As-Is 값</span></div></li>
+    <li><b class="no">6</b><div><strong>차이가 진짜인지 본다</strong><p>반복마다 두 시나리오의 차이를 구한다. 신뢰구간이 0을 포함하면 "차이가 있다고 말할 수 없다".</p><span class="f">d̄(차이의 평균) ± t(t분포 값) × s<sub>d</sub>(차이의 표준편차) ÷ √n(반복 횟수)</span></div></li>
+    <li><b class="no">7</b><div><strong>비용과 효과를 나란히 쓴다</strong><span class="f">효과 1단위당 비용 = 늘어난 비용 ÷ 개선량</span></div></li>
+  </ol>
+  <h2>결과 정리 양식</h2>
+  <p class="sub" style="color:var(--mute)">실험이 끝나면 시나리오마다 한 줄씩 채운다. 예: 실험 A</p>
+  <div class="tw"><table class="tbl"><thead><tr><th>시나리오</th><th>정시 납기율 (%)</th><th>평균 리드타임 (일)</th><th>95% 신뢰구간</th><th>As-Is 대비</th><th>추가 비용</th><th>판단</th></tr></thead><tbody>
+    <tr><td>As-Is</td><td class="n">—</td><td class="n">—</td><td>—</td><td>기준</td><td class="n">0</td><td>—</td></tr>
+    <tr><td>A1</td><td class="n">—</td><td class="n">—</td><td>—</td><td>—</td><td>인건비 +1명</td><td>차이 있음 / 없음</td></tr>
+    <tr><td>A2</td><td class="n">—</td><td class="n">—</td><td>—</td><td>—</td><td>인건비 +2명</td><td>차이 있음 / 없음</td></tr>
+    <tr><td>A3</td><td class="n">—</td><td class="n">—</td><td>—</td><td>—</td><td>인건비 +1명</td><td>차이 있음 / 없음</td></tr>
+  </tbody></table></div>
+  <h2 style="margin-top:28px">손계산으로 먼저 검산할 것</h2>
+  <ul>
+    <li>L(평균 재공품 수) = λ(주문 도착률) × W(평균 리드타임) — 세 값이 서로 맞는지</li>
+    <li>자원마다 ρ(이용률) = λ(도착률) × E[S](평균 작업 시간) ÷ c(대수) — 손계산과 실험 결과가 비슷한지</li>
+    <li>극단값: 불량률 0이면 재작업 · 폐기도 0, 주문을 2배로 늘리면 정시 납기율이 떨어지는지</li>
+    <li>주문 하나를 처음부터 끝까지 따라가며 흐름도 순서대로 움직이는지</li>
+  </ul>
+</article>
+
+<!-- ───────── KPI ───────── -->
+<article class="ipage" data-p="improve-kpi" data-t="KPI 정의">
+  <span class="tag">공통</span>
+  <h1>KPI 정의</h1>
+  <p class="lead">지표마다 식, 재는 곳(흐름도 번호), 어느 실험에서 쓰는지를 정리했다.</p>
+  <div class="tw"><table class="tbl">
+    <thead><tr><th>지표</th><th>정의 · 식</th><th>재는 곳</th><th>좋은 방향</th><th>쓰는 실험</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="5">납기</td></tr>
+      <tr><td>정시 납기율</td><td>제때 출하한 주문 수 ÷ 끝난 주문 수 × 100</td><td><a class="lk" href="#s06-4">06-4</a></td><td class="up">↑</td><td>전부</td></tr>
+      <tr><td>평균 지각 시간</td><td>늦은 시간(늦지 않았으면 0)의 평균</td><td><a class="lk" href="#s06-4">06-4</a></td><td class="up">↓</td><td>A · B · C · F</td></tr>
+      <tr><td>가장 늦은 지각</td><td>늦은 시간 중 가장 큰 값</td><td><a class="lk" href="#s06-4">06-4</a></td><td class="up">↓</td><td>C</td></tr>
+      <tr class="grp"><td colspan="5">흐름</td></tr>
+      <tr><td>W(평균 리드타임)</td><td>출하 시각 − 접수 시각의 평균</td><td><a class="lk" href="#s01-2">01-2</a><a class="lk" href="#s06-3">06-3</a></td><td class="up">↓</td><td>전부</td></tr>
+      <tr><td>L(평균 재공품 수)</td><td>공장 안 주문 수의 시간 평균. 검산: L(평균 재공품 수) = λ(주문 도착률) × W(평균 리드타임)</td><td>전 공정</td><td class="up">↓</td><td>A · B</td></tr>
+      <tr class="grp"><td colspan="5">자원</td></tr>
+      <tr><td>ρ(가동률)</td><td>일한 시간 ÷ 쓸 수 있는 시간 (근무 외 · 고장 시간 제외)</td><td><a class="lk" href="#s03-3">03-3</a><a class="lk" href="#s03-6">03-6</a><a class="lk" href="#s04-1">04-1</a><a class="lk" href="#s05-1">05-1</a></td><td>병목은 1 미만</td><td>A · D · G · H · I</td></tr>
+      <tr><td>프린터 묶임 시간</td><td>출력이 끝난 뒤 오퍼레이터를 기다린 시간 + 준비를 기다린 시간</td><td><a class="lk" href="#s03-2">03-2</a><a class="lk" href="#s03-6">03-6</a></td><td class="up">↓</td><td>A</td></tr>
+      <tr><td>판 채움률</td><td>판 위 부품 바닥 면적의 합 ÷ 판 면적</td><td><a class="lk" href="#s02-3">02-3</a></td><td class="up">↑</td><td>B · C · D</td></tr>
+      <tr><td>찍은 판 수</td><td>정해진 기간 동안 출력한 판의 수</td><td><a class="lk" href="#s03-3">03-3</a></td><td class="up">↓ (같은 주문량일 때)</td><td>B</td></tr>
+      <tr class="grp"><td colspan="5">품질</td></tr>
+      <tr><td>실패 · 불량 · 재작업률</td><td>실패 부품 수 ÷ 찍은 부품 수, 불량 · 재작업 부품 수 ÷ 검사한 부품 수</td><td><a class="lk" href="#s03-4">03-4</a><a class="lk" href="#s05-4">05-4</a></td><td class="up">↓</td><td>검산용</td></tr>
+      <tr class="grp"><td colspan="5">자재</td></tr>
+      <tr><td>분말 품절 대기</td><td>분말이 모자라 판이 기다린 시간의 합</td><td><a class="lk" href="#s03-1">03-1</a></td><td class="up">↓</td><td>E</td></tr>
+      <tr><td>평균 재고량 · 발주 횟수</td><td>소재별 재고의 시간 평균, 기간 동안 발주한 횟수</td><td><a class="lk" href="#s03-1">03-1</a></td><td>균형</td><td>E</td></tr>
+      <tr class="grp"><td colspan="5">비용</td></tr>
+      <tr><td>주문당 원가</td><td>(장비 시간 × 시간당 비용 + 인건비 + 분말비 + 외주비 + 폐기 손실) ÷ 끝난 주문 수 — 단가는 근거 필요</td><td>전 공정</td><td class="up">↓</td><td>A · E · F · G · H</td></tr>
+      <tr><td>효과 1단위당 비용</td><td>늘어난 비용 ÷ 개선량 (예: 정시 납기율 1%p당 비용)</td><td>실험 비교</td><td class="up">↓</td><td>A · F · G · H</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+    </div>
+  </div>
+  <div class="pn" id="ipPn"></div>
+</section>
+
+<script>
+{
+/* ── 1단계 공정 데이터 (이름을 바꾸려면 여기만 수정) ── 세 번째 값 1 = 점선 박스 */
+const STAGES=[
+  {n:'01',ko:'주문',en:'Order (비물리 · 입력)',steps:[['01-1','주문 도착'],['01-2','주문 내용·납기']]},
+  {n:'02',ko:'생산계획',en:'Planning (비물리 · 결정)',steps:[['02-1','생산 투입'],['02-2','프린터 배정'],['02-3','판 구성·Job 분할']]},
+  {n:'03',ko:'빌드',en:'Build',steps:[['03-1','분말 투입'],['03-2','빌드 준비'],['03-3','출력'],['03-4','출력 실패 판정'],['03-5','냉각'],['03-6','탈거'],['03-7','실패 부품 폐기',1]]},
+  {n:'04',ko:'후처리',en:'Post-processing',steps:[['04-1','디파우더링'],['04-2','응력 제거 열처리'],['04-3','와이어 컷팅'],['04-4','서포트 제거'],['04-5','HIP(고압 열처리)',1],['04-6','표면처리']]},
+  {n:'05',ko:'검사',en:'Inspection',steps:[['05-1','외관 검사'],['05-2','치수 검사'],['05-3','추가 검사 (외부)'],['05-4','불량 판정'],['05-5','재작업',1],['05-6','폐기',1]]},
+  {n:'06',ko:'포장·출하',en:'Packing & Shipping',steps:[['06-1','출하 대기'],['06-2','포장'],['06-3','출하 · 주문 완료'],['06-4','납기 판정']]}
+];
+const COMMON={n:'C',ko:'공통 규칙',en:'Common rules',steps:[['C-1','이동'],['C-2','공정 앞 대기 자리'],['C-3','근무시간'],['C-4','처리시간 분포'],['C-5','고장·점검'],['C-6','자재 보충']]};
+
+/* ── 세부 flowchart 이미지 ── img/공정번호.png, [가로, 세로] px
+   새 이미지를 넣으려면 img 폴더에 파일을 넣고 여기에 한 줄 추가하면 됩니다. */
+/* FIT: 화면에 맞출 때 배율 — 이미지마다 글자 크기가 같게 보이도록 고정 배율 사용 */
+const FIT=0.42;
+const IMG={"01-1":[1838,2036],"01-2":[2940,3456],"02-1":[2940,1809],"02-2":[3182,3675],"02-3":[3129,3791],"03-1":[2940,1927],"03-2":[2940,2627],"03-3":[2940,1563],"03-4":[2940,1491],"03-5":[997,771],"03-6":[2940,2862],"03-7":[997,1001],"04-1":[2940,1906],"04-2":[2939,1908],"04-3":[2939,1930],"04-4":[2940,2120],"04-5":[2940,1739],"04-6":[2940,1809],"05-1":[2940,2016],"05-2":[2940,2171],"05-3":[997,1001],"05-4":[2940,2065],"05-5":[2940,1912],"05-6":[1914,1001],"06-1":[2832,1662],"06-2":[1915,1379],"06-3":[997,1001],"06-4":[1914,879]};
+
+/* ── 다시 그린 세부 흐름도 (오류 수정본) ──
+   node: id, k = 'o' 타원(시작·끝·다른 공정) | 'p' 처리 | 'd' 판단, t = 글(\n 줄바꿈), s = 회색 보조 글,
+         r·c = 행·열, d:1 점선, go = 누르면 갈 공정(여러 개면 배열), in:1 = 들어오는 쪽, w = 폭, note = 연결 설명
+   edge: [출발, 도착, 라벨, {fs·ts: 나가는·들어오는 면 t/b/l/r, ch: 옆길 x 간격, my: 꺾는 y(도착점 기준), lp:'m', ls:'l', d:1 점선}]
+   notes: 글 | {m:'회색 글'} | {row:[칸,...]} */
+const CH={
+'01-2':{cols:3,rows:14,cw:420,rh:150,
+ adds:['명세서 쓰기를 부품 종류마다 도는 단계(크기 → 수량 → 소재 → HIP·검사 수준)로 나눴습니다.',
+       '크기를 프린터에 들어가는 범위 안에서 뽑게 했습니다. 02-2에서 넣은 "생산할 수 없는 부품"이 애초에 생기지 않게 하는 쪽입니다.',
+       '소재를 따로 정하는 단계를 넣었습니다. 02-3의 판 소재와 03-1의 소재별 분말 재고가 이 값으로 정해집니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n01-1에서 주문 하나가 도착',r:0,c:1,go:'01-1',in:1},
+  {id:'P1',k:'p',t:'부품 종류 수를 정한다',s:'1~4개, 10건 중 7건은 1개',r:1,c:1},
+  {id:'D1',k:'d',t:'부품 종류가\n2개 이상인가?',r:2,c:1},
+  {id:'Q',k:'p',t:'같은 산업의 부품으로 고른다',r:2,c:2},
+  {id:'P3',k:'p',t:'크기를 정한다',s:'들어가는 기종이 하나는 있는 범위 안에서\n(02-2 기종 표 기준)',r:3,c:1,w:340},
+  {id:'P4',k:'p',t:'수량을 정한다',s:'부품 성격에 따라\n맞춤형 · 시제품형 · 소량형 · 양산형',r:4,c:1},
+  {id:'P5',k:'p',t:'소재(분말)를 정한다',s:'판 소재(02-3)와 분말 재고(03-1)가\n이 값으로 갈린다',r:5,c:1},
+  {id:'P6',k:'p',t:'HIP 필요 여부와 검사 수준을 정한다',s:'검사 수준: 일반 · 치수 · CT',r:6,c:1,w:340},
+  {id:'D2',k:'d',t:'명세서를 아직 안 쓴\n부품 종류가 있는가?',r:7,c:1},
+  {id:'D3',k:'d',t:'긴급 주문인가?',r:8,c:1},
+  {id:'U',k:'p',t:'긴급 납기를 정한다',s:'보통 4일 (3~6일)',r:8,c:2},
+  {id:'P7',k:'p',t:'납기를 정한다',s:'보통 10일, 빠르면 7일, 길면 14일',r:9,c:1},
+  {id:'D4',k:'d',t:'판이 여러 장\n필요한가?',r:10,c:1},
+  {id:'X',k:'p',t:'추가 판의 출력 시간만큼\n납기를 늘려 준다',r:10,c:0},
+  {id:'P8',k:'p',t:'출하 조건을 정한다',s:'부분 출하를 허용하는지\n다른 고객 부품과 같은 판에 올려도 되는지',r:11,c:1,w:340},
+  {id:'P9',k:'p',t:'같은 주문의 명세서에 같은 값을 붙인다',s:'접수 시각 · 납기 · 긴급 여부 · 출하 조건',r:12,c:1,w:350},
+  {id:'E',k:'o',t:'생산 대기열에 바로 넣는다\n(02-1 대기열 순서로)',r:13,c:1,go:'02-1',w:360}],
+ edges:[['S','P1'],['P1','D1'],['D1','Q','예'],['Q','P3','',{fs:'b',ts:'t',my:-18}],['D1','P3','아니오'],['P3','P4'],['P4','P5'],['P5','P6'],['P6','D2'],
+  ['D2','P3','예',{fs:'r',ts:'r',ch:60}],['D2','D3','아니오'],['D3','U','예'],['D3','P7','아니오'],['P7','D4'],['D4','X','예'],['D4','P8','아니오'],
+  ['X','P8','',{fs:'b',ts:'t',my:-18}],['U','P8','',{fs:'b',ts:'t',my:-18}],['P8','P9'],['P9','E']],
+ notes:['긴급 주문은 10건 중 1건이다. 수량 20개 이하이고 3일 안에 끝낼 수 있는 주문만 긴급이 된다.',
+  '크기는 02-2의 기종 표 안에서 뽑아, 어느 프린터에도 안 들어가는 부품이 나오지 않게 한다.',
+  {m:'납기 7~14일은 링크솔루션 홈페이지의 리드타임이다. 보통 10일, 긴급 비율과 긴급 납기는 근거 필요.'},
+  {m:'소재 종류와 비율, 부품 성격별 수량 분포, HIP · CT 비율은 근거 필요.'}]},
+
+'03-3':{cols:3,rows:8,cw:420,rh:150,
+ adds:['"사람 없이 출력한다" 한 칸을 실제 순서(분말 깔기 → 레이저로 녹이기 → 판 내리기 → 마지막 층까지 반복)로 풀었습니다. 시뮬레이션 시간은 원래 식 그대로입니다.',
+       '출력 중 장비 고장(C-5) 갈래를 점선으로 넣었습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n03-2에서 예열이 끝남',r:0,c:1,go:'03-2',in:1},
+  {id:'P1',k:'p',t:'판의 층 수를 센다',s:'판에서 가장 높은 부품으로 센다',r:1,c:1},
+  {id:'P2',k:'p',t:'출력 시간을 정한다',s:'기본 시간 + 층 수 × 층 하나 까는 시간\n+ 판 위 금속 부피 ÷ 그 프린터의 출력 속도',r:2,c:1,w:360},
+  {id:'P3',k:'p',t:'분말을 한 층 깐다',s:'리코터가 얇게 펴 준다 (사람 없이)',r:3,c:1},
+  {id:'P4',k:'p',t:'레이저로 그 층을 녹인다',s:'부품 단면만 녹여 아래층에 붙인다',r:4,c:1},
+  {id:'P5',k:'p',t:'판을 한 층 내린다',r:5,c:1},
+  {id:'D1',k:'d',t:'마지막 층인가?',r:6,c:1},
+  {id:'B1',k:'p',d:1,t:'장비가 멈춘다 (C-5)',s:'고칠 때까지 판은 프린터 안에서 기다린다',r:4,c:2,w:330},
+  {id:'B2',k:'p',d:1,t:'고친 뒤 멈춘 층부터 이어서 출력',r:5,c:2,w:330},
+  {id:'E',k:'o',t:'03-4 출력 실패 판정으로',r:7,c:1,go:'03-4'}],
+ edges:[['S','P1'],['P1','P2'],['P2','P3'],['P3','P4'],['P4','P5'],['P5','D1'],['D1','E','예'],
+  ['D1','P3','아니오',{fs:'l',ts:'l',ch:-70}],['P4','B1','고장 나면',{d:1}],['B1','B2','',{d:1}],['B2','P3','',{fs:'r',ts:'r',ch:30,d:1}]],
+ notes:['층마다 시간을 따로 재지 않는다. 위 출력 시간 식이 층 쌓기 전체 시간이다.','출력 중에는 사람이 필요 없다 (오퍼레이터는 다른 일을 한다).',
+  {m:'출력 기본 시간은 근거 필요. 고장 간격과 수리 시간은 C-5 공통 규칙에서 정한다.'}]},
+
+'03-5':{cols:2,rows:6,cw:420,rh:150,
+ adds:['냉각을 "가스 유지 → 식히기 → 꺼내도 되는 온도인지 확인 → 오퍼레이터에게 알림"으로 나눴습니다. 기본 시간(1시간)은 그대로입니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n03-4에서 판정이 끝남',r:0,c:0,go:'03-4',in:1},
+  {id:'P1',k:'p',t:'레이저를 끄고 아르곤을 계속 흘린다',s:'뜨거운 금속이 공기와 닿지 않게',r:1,c:0,w:340},
+  {id:'P2',k:'p',t:'장비 안에서 식힌다',s:'1시간쯤. 이때도 프린터는 쓸 수 없다',r:2,c:0},
+  {id:'D1',k:'d',t:'꺼내도 되는 온도까지\n내려갔는가?',r:3,c:0},
+  {id:'W',k:'p',t:'조금 더 식힌다',r:3,c:1},
+  {id:'P3',k:'p',t:'오퍼레이터에게 알린다',s:'꺼내기는 03-6에서 한다',r:4,c:0},
+  {id:'E',k:'o',t:'03-6 탈거로',r:5,c:0,go:'03-6'}],
+ edges:[['S','P1'],['P1','P2'],['P2','D1'],['D1','W','아니오'],['W','D1','',{fs:'t',ts:'t'}],['D1','P3','예'],['P3','E']],
+ notes:['기본 설정은 냉각 1시간 고정이다. 온도 확인 갈래는 판 크기에 따라 냉각 시간을 다르게 둘 때 쓴다.',{m:'냉각 시간은 근거 필요.'}]},
+
+'03-7':{cols:2,rows:5,cw:420,rh:150,
+ adds:['실패 내용을 기록하는 단계를 넣었습니다. 프린터별 실패 수를 모으면 03-4 실패 확률의 근거로 쓸 수 있습니다.',
+       '재출력 주문의 납기를 어떻게 다루는지 메모에 적었습니다 (가정).'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n03-6에서 나온 실패한 부품',r:0,c:0,go:'03-6',in:1},
+  {id:'P1',k:'p',t:'실패 내용을 기록한다',s:'어느 판 · 어느 프린터 · 몇 개인지',r:1,c:0},
+  {id:'P2',k:'p',t:'폐기장으로 옮겨 버린다',s:'공정 사이 이동 (C-1)',r:2,c:0},
+  {id:'P3',k:'p',t:'버린 수만큼 주문을 되돌린다',s:'다시 찍힌다',r:3,c:0},
+  {id:'E',k:'o',t:'02-1 대기열 순서로',r:4,c:0,go:'02-1',note:'재출력'}],
+ edges:[['S','P1'],['P1','P2'],['P2','P3'],['P3','E']],
+ notes:['가정: 재출력 주문의 납기는 처음 그대로 둔다. 그러면 02-1에서 납기가 빠른 순으로 앞쪽에 서게 된다.']},
+
+'04-1':{cols:3,rows:7,cw:420,rh:170,
+ adds:['분말 털기를 "겉면 털기 → 내부 통로 분말 빼기 → 남았는지 확인"으로 나눴습니다. 시간은 원래 값(보통 30분)을 두 단계를 합친 시간으로 둡니다.',
+       '털어 낸 분말을 체로 걸러 다시 쓰는 갈래를 점선(선택)으로 넣었습니다. 켜면 03-1 소재별 분말 재고와 이어집니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n03-6에서 꺼낸 판',r:0,c:1,go:'03-6',in:1},
+  {id:'P1',k:'p',t:'분말 털기 자리로 옮긴다',s:'공정 사이 이동 기본 12분',r:1,c:1},
+  {id:'D1',k:'d',t:'분말 털기 장비와\n후처리 작업자가\n모두 비어 있는가?',r:2,c:1},
+  {id:'W',k:'p',t:'기다린다',s:'여러 판이 기다리면\n긴급 주문이 든 판이 먼저',r:2,c:2},
+  {id:'P2',k:'p',t:'겉면 분말을 털어 낸다',s:'브러시 · 진동 (장비 1대 + 후처리 작업자)',r:3,c:1,w:340},
+  {id:'P3',k:'p',t:'내부 통로의 분말을 빼낸다',s:'압축 공기를 불며 판을 돌린다',r:4,c:1},
+  {id:'D2',k:'d',t:'남은 분말이\n없는가?',r:5,c:1},
+  {id:'R1',k:'p',d:1,t:'털어 낸 분말을 체로 거른다',s:'재사용할 때만 (설정)',r:3,c:0},
+  {id:'R2',k:'o',d:1,t:'재사용 분말로\n03-1 분말 재고에',r:4,c:0,go:'03-1',note:'분말 재사용'},
+  {id:'E',k:'o',t:'04-2 응력 제거로',r:6,c:1,go:'04-2'}],
+ edges:[['S','P1'],['P1','D1'],['D1','W','아니오'],['W','D1','',{fs:'t',ts:'t'}],['D1','P2','예'],['P2','P3'],['P3','D2'],
+  ['D2','E','예'],['D2','P3','아니오',{fs:'r',ts:'r',ch:70}],['P2','R1','',{d:1}],['R1','R2','',{d:1}]],
+ notes:['분말 털기 시간: 보통 30분. 단순한 부품은 7분 30초, 내부 통로가 긴 부품은 5시간 반쯤까지 (원래 값, 두 단계를 합친 시간).',
+  '장비가 비어 있어도 작업자가 오기 전에는 시작하지 못한다.','후처리 작업자는 2명이다. 분말 털기, 서포트 제거, 재작업, 포장을 함께 맡는다.',
+  {m:'점선(분말 재사용)은 선택이다. 켜면 03-1 분말 재고가 그만큼 늘어난다. 회수율은 근거 필요. 공정 사이 이동 12분은 근거 필요.'}]},
+
+'04-5':{cols:3,rows:9,cw:420,rh:150,
+ adds:['HIP 한 칸을 실제 순서(넣기 → 온도·압력 올리기 → 유지 → 식히고 꺼내기)로 나눴습니다. 시간은 원래 값(묶음마다 4시간)을 전체 시간으로 둡니다.',
+       '메모에 있던 "외주로 바꿔야 할 수 있다"를 점선 갈래로 그렸습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n04-4에서 HIP가 필요한 묶음',r:0,c:1,go:'04-4',in:1},
+  {id:'D0',k:'d',t:'HIP를 외주로\n보내는가?',r:1,c:1},
+  {id:'X1',k:'p',d:1,t:'외부 HIP 업체로 보낸다',s:'포장 · 운송 (05-3과 같은 방식)',r:1,c:2},
+  {id:'X2',k:'p',d:1,t:'처리되어 돌아오기를 기다린다',s:'기간 근거 필요',r:2,c:2},
+  {id:'P1',k:'p',t:'HIP 장비로 옮긴다',s:'공정 사이 이동 기본 12분',r:2,c:1},
+  {id:'D1',k:'d',t:'HIP 장비가\n비어 있는가?',r:3,c:1},
+  {id:'W',k:'p',t:'기다린다',r:3,c:2},
+  {id:'P2',k:'p',t:'장비에 넣고 닫는다',s:'한 번에 한 묶음 (원래 설정)',r:4,c:1},
+  {id:'P3',k:'p',t:'온도와 압력을 함께 올린다',s:'아르곤 가스로 압력을 건다',r:5,c:1},
+  {id:'P4',k:'p',t:'온도 · 압력을 유지한다',s:'내부 기공을 눌러 없앤다',r:6,c:1},
+  {id:'P5',k:'p',t:'식히고 가스를 뺀 뒤 꺼낸다',r:7,c:1},
+  {id:'E',k:'o',t:'04-6 표면 처리로',r:8,c:1,go:'04-6'}],
+ edges:[['S','D0'],['D0','X1','예',{d:1}],['X1','X2','',{d:1}],['X2','E','',{fs:'r',ts:'r',ch:40,d:1}],['D0','P1','아니오'],['P1','D1'],
+  ['D1','W','아니오'],['W','D1','',{fs:'t',ts:'t'}],['D1','P2','예'],['P2','P3'],['P3','P4'],['P4','P5'],['P5','E']],
+ notes:['HIP 전체 시간: 묶음마다 4시간 (넣기부터 꺼내기까지, 원래 값).','HIP는 링크솔루션 장비 목록에 없어서 외주로 바꿔야 할 수 있다 (점선 갈래).',
+  {m:'HIP 시간과 외주 기간은 근거 필요. 여러 묶음을 한 번에 넣으면 기다리는 시간이 줄어든다.'}]},
+
+'05-3':{cols:2,rows:6,cw:420,rh:150,
+ adds:['외주 CT를 "보낼 준비 → 발송 → 기다림 → 받아서 리포트 확인"으로 나눴습니다. 기다리는 기간(7~9일)은 원래 값입니다.',
+       'CT 리포트가 06-2 포장의 동봉 서류로 이어지게 했습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n05-2를 마친 CT 주문 묶음',r:0,c:0,go:'05-2',in:1},
+  {id:'P1',k:'p',t:'외부로 보낼 준비를 한다',s:'포장 · 의뢰서 · 도면',r:1,c:0},
+  {id:'P2',k:'p',t:'외부 CT 업체로 보낸다',s:'택배 · 화물',r:2,c:0},
+  {id:'W',k:'p',t:'결과와 부품이 돌아오기를 기다린다',s:'7~9일',r:3,c:0,w:330},
+  {id:'P3',k:'p',t:'부품을 받고 CT 리포트를 확인한다',s:'내부 기공 · 균열 · 치수',r:4,c:0,w:330},
+  {id:'E',k:'o',t:'05-4 불량 판정으로',r:5,c:0,go:'05-4'}],
+ edges:[['S','P1'],['P1','P2'],['P2','W'],['W','P3'],['P3','E']],
+ notes:['CT 리포트는 06-2 포장 때 동봉 서류로 들어간다.',{m:'7~9일에 보내고 받는 운송 기간이 들어 있는지 근거 필요.'}]},
+
+'06-2':{cols:3,rows:14,cw:420,rh:150,
+ adds:['"포장" 한 칸을 실제 순서로 풀었습니다: 지시서 대조 → 분말·물기 확인 → 방청(VCI) → 완충 → 상자/팔레트 → 서류 동봉 → 봉함·계량 → 라벨.',
+       '원래 시간(한 번에 48초 + 부품마다 19초)은 그대로 두고, 어떤 일이 "부품마다"이고 어떤 일이 "한 번에"인지 나눠 적었습니다.',
+       '동봉 서류에 05-2 검사 리포트와 05-3 CT 리포트를 이었습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n06-1에서 보낼 묶음이 정해짐',r:0,c:1,go:'06-1',in:1},
+  {id:'P1',k:'p',t:'포장대로 옮긴다',s:'공정 사이 이동 (C-1)',r:1,c:1},
+  {id:'D1',k:'d',t:'후처리 작업자가\n비어 있는가?',r:2,c:1},
+  {id:'W',k:'p',t:'기다린다',s:'긴급 주문이 먼저',r:2,c:2},
+  {id:'P2',k:'p',t:'포장 지시서와 실물을 맞춰 본다',s:'주문번호 · 부품 수 · 부품 ID',r:3,c:1},
+  {id:'D2',k:'d',t:'수량과 부품이\n맞는가?',r:4,c:1},
+  {id:'O1',k:'o',d:1,t:'06-1 출하 대기로 되돌린다',s:'빠진 부품을 다시 모은다',r:4,c:2,go:'06-1',w:340,note:'수량 불일치'},
+  {id:'D3',k:'d',t:'분말이나 물기가\n남아 있는가?',r:5,c:1},
+  {id:'C',k:'p',t:'에어로 털고 말린다',s:'젖은 채 밀봉하면 녹이 슨다',r:5,c:2},
+  {id:'P3',k:'p',t:'방청 포장',s:'부품마다 VCI 봉투에 넣고 밀봉한다',r:6,c:1},
+  {id:'P4',k:'p',t:'완충 포장',s:'폼 · 에어캡으로 감싸고 모서리를 보호한다',r:7,c:1,w:340},
+  {id:'D4',k:'d',t:'크거나 무거운\n묶음인가?',r:8,c:1},
+  {id:'L',k:'p',t:'팔레트 · 나무 상자에 고정한다',s:'밴딩 · 랩핑',r:8,c:2},
+  {id:'P5',k:'p',t:'골판지 상자에 담는다',s:'크기 · 무게에 맞는 상자',r:9,c:1},
+  {id:'P6',k:'p',t:'동봉 서류를 넣는다',s:'포장 명세서 · 적합성 증명서(CoC)\n검사 리포트(05-2) · CT 리포트(05-3)',r:10,c:1,w:340},
+  {id:'P7',k:'p',t:'봉함하고 무게를 잰다',s:'총중량을 기록한다',r:11,c:1},
+  {id:'P8',k:'p',t:'출하 라벨을 붙인다',s:'주문번호 · 바코드 · 취급 주의',r:12,c:1},
+  {id:'E',k:'o',t:'06-3 출하로',r:13,c:1,go:'06-3'}],
+ edges:[['S','P1'],['P1','D1'],['D1','W','아니오'],['W','D1','',{fs:'t',ts:'t'}],['D1','P2','예'],['P2','D2'],['D2','O1','아니오',{d:1}],['D2','D3','예'],
+  ['D3','C','예'],['C','D3','다시 확인',{fs:'t',ts:'t',lp:'m'}],['D3','P3','아니오'],['P3','P4'],['P4','D4'],['D4','L','예'],['D4','P5','아니오'],
+  ['L','P6','',{fs:'b',ts:'t',my:-18}],['P5','P6'],['P6','P7'],['P7','P8'],['P8','E']],
+ notes:['포장 시간: 한 번에 48초 + 부품마다 19초 (원래 값, 후처리 작업자).','부품마다 하는 일: 맞춰 보기 · 방청 · 완충 / 한 번에 하는 일: 상자 · 서류 · 봉함 · 라벨',
+  '후처리 작업자는 2명이다. 분말 털기, 서포트 제거, 재작업, 포장을 함께 맡는다.',
+  {m:'시간을 위처럼 나눈 것, 재세척 · 팔레트 고정 시간, 큰 묶음 기준은 근거 필요. 불일치 갈래는 기본 설정에서 일어나지 않는다.'}]},
+
+'06-3':{cols:3,rows:11,cw:420,rh:150,
+ adds:['출하를 실제 순서로 풀었습니다: 출하 구역 → 운송 방법(택배·화물·직접 수령) → 최종 확인 → 픽업 마감 확인 → 상차·인계 → 기록·고객 알림 → 주문 끝.',
+       '원래처럼 "포장 끝 = 출하"로 돌리고 싶으면 새로 넣은 단계 시간을 0으로 두면 되게 메모했습니다.',
+       '분할 출하한 주문의 남은 묶음 갈래를 06-1과 이었습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n06-2에서 포장이 끝남',r:0,c:1,go:'06-2',in:1},
+  {id:'P1',k:'p',t:'출하 구역으로 옮긴다',s:'운송 방법별 자리 (C-1 · C-2)',r:1,c:1},
+  {id:'D1',k:'d',t:'운송\n방법?',r:2,c:1},
+  {id:'T1',k:'p',t:'택배 접수',s:'송장을 발행한다',r:3,c:0},
+  {id:'T2',k:'p',t:'화물 배차 요청',s:'차량 · 상차 시간 예약',r:3,c:1},
+  {id:'T3',k:'p',t:'직접 수령 안내',s:'고객에게 방문 일정을 알린다',r:3,c:2},
+  {id:'P2',k:'p',t:'출하 전 최종 확인',s:'상자 수 · 라벨 · 서류를 맞춰 본다',r:4,c:1},
+  {id:'D2',k:'d',t:'이번 픽업 전에\n준비됐는가?',r:5,c:1},
+  {id:'W',k:'p',t:'다음 픽업까지 기다린다',s:'예: 택배는 하루 한 번',r:5,c:2},
+  {id:'P3',k:'p',t:'상차 · 인계한다',s:'인수증 서명 — 이때가 출하 시각',r:6,c:1},
+  {id:'P4',k:'p',t:'출하를 기록하고 고객에게 알린다',s:'출하 시각 · 송장번호 · 서류',r:7,c:1,w:330},
+  {id:'D3',k:'d',t:'주문의 부품이\n다 나갔는가?',r:8,c:1},
+  {id:'O1',k:'o',d:1,t:'남은 묶음은\n06-1에서 계속 기다린다',r:8,c:2,go:'06-1',w:340,note:'분할 출하'},
+  {id:'P5',k:'p',t:'주문을 끝낸다',s:'주문 상태를 완료로 바꾼다',r:9,c:1},
+  {id:'E',k:'o',t:'06-4 납기 판정으로',r:10,c:1,go:'06-4'}],
+ edges:[['S','P1'],['P1','D1'],['D1','T1','택배',{fs:'l',ts:'t'}],['D1','T2','화물'],['D1','T3','직접 수령',{fs:'r',ts:'t'}],
+  ['T1','P2','',{fs:'b',ts:'l'}],['T2','P2'],['T3','P2','',{fs:'b',ts:'r'}],['P2','D2'],['D2','W','아니오'],['W','P3','',{fs:'b',ts:'r'}],['D2','P3','예'],
+  ['P3','P4'],['P4','D3'],['D3','O1','아니오',{d:1}],['D3','P5','예'],['P5','E']],
+ notes:["원래 설정은 '포장이 끝나는 순간 = 출하'이다. 그대로 쓰려면 운송 준비 · 픽업 대기 · 상차 시간을 0으로 둔다.",'분할 출하한 주문은 마지막 묶음이 나갈 때 끝난다.',
+  {m:'운송 방법 비율, 픽업 시각, 상차 시간은 근거 필요.'}]},
+
+'06-4':{cols:2,rows:9,cw:440,rh:150,
+ adds:['"납기보다 늦었는가?" 하나였던 판정을 납기 불러오기 → 출하 시각 확인 → 차이 계산 → 판정 → 기록 → 집계로 나눴습니다.',
+       '지각이면 늦은 시간과 원인(재출력·재작업·외부 CT)을 남기고, 끝에서 정시 납기율·평균 지각·리드타임을 모으게 했습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n06-3에서 주문이 끝남',r:0,c:0,go:'06-3',in:1},
+  {id:'P1',k:'p',t:'약속 납기를 불러온다',s:'01-2에서 정한 납기 (긴급은 보통 4일)',r:1,c:0},
+  {id:'P2',k:'p',t:'실제 출하 시각을 확인한다',s:'마지막 묶음이 나간 시각 (06-3)',r:2,c:0},
+  {id:'P3',k:'p',t:'납기와의 차이를 계산한다',s:'출하 시각 − 납기',r:3,c:0},
+  {id:'D1',k:'d',t:'납기보다\n늦게 끝났는가?',r:4,c:0},
+  {id:'L1',k:'p',t:'지각으로 기록한다',s:'늦은 시간',r:4,c:1},
+  {id:'L2',k:'p',t:'늦어진 원인을 남긴다',s:'재출력 · 재작업 · 외부 CT 여부\n단계별 대기 · 처리시간',r:5,c:1},
+  {id:'OK',k:'p',t:'제때 출하로 기록한다',s:'남은 여유 시간',r:5,c:0},
+  {id:'P4',k:'p',t:'주문 기록을 남긴다',s:'리드타임 = 출하 시각 − 접수 시각\n긴급 여부 · 분할 출하 여부',r:6,c:0},
+  {id:'P5',k:'p',t:'실적을 모은다',s:'정시 납기율 · 평균 지각 시간\n평균 리드타임',r:7,c:0},
+  {id:'E',k:'o',t:'주문 종료',r:8,c:0}],
+ edges:[['S','P1'],['P1','P2'],['P2','P3'],['P3','D1'],['D1','L1','예'],['L1','L2'],['D1','OK','아니오'],['OK','P4'],
+  ['L2','P4','',{fs:'b',ts:'r'}],['P4','P5'],['P5','E']],
+ notes:['정시 납기율 = 제때 출하한 주문 수 ÷ 끝난 주문 수 × 100','판정 기준은 원래처럼 출하 시각이다. 고객이 받은 시각으로 보려면 배송 시간을 더한다.',
+  {m:'하루 정도 늦는 것을 허용할지(허용 범위)는 정해야 한다.'}]},
+
+'02-2':{cols:3,rows:9,cw:420,
+ fixes:['"S400에 안 들어가면 S800"을 "들어가는 기종 중 판이 가장 작은 것"으로 바꿨습니다. S800은 높이 한계(650mm)가 S600(850mm)보다 낮아서, 높이 650~850mm 부품이 들어가지도 않는 S800에 배정되는 오류가 있었습니다.',
+        '다른 빈 프린터를 고를 때도 바닥과 높이가 모두 들어가는지 확인하도록 적었습니다.',
+        '어느 기종에도 안 들어가는 부품의 갈래(점선)를 넣었습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n빈 프린터가 있고 기다리는 주문이 있음',r:0,c:1,go:['02-1','03-6'],in:1,w:440},
+  {id:'A',k:'p',t:'대기열 맨 앞 주문의 부품을 본다',r:1,c:1},
+  {id:'D1',k:'d',t:'부품이 들어가는\n기종이 있는가?\n(바닥·높이 모두)',r:2,c:1},
+  {id:'X',k:'p',d:1,t:'생산할 수 없는 부품',s:'대기열에서 빼고 다음 주문을 본다',r:2,c:2},
+  {id:'B',k:'p',t:'쓸 기종을 정한다',s:'들어가는 기종 중 판이 가장 작은 것\nS400 → S450 → S600 → S800 순으로 확인',r:3,c:1,w:340},
+  {id:'D2',k:'d',t:'그 기종에\n빈 프린터가 있는가?',r:4,c:1},
+  {id:'C',k:'p',t:'부품이 들어가는 빈 프린터 중\n판이 가장 작은 것',s:'바닥과 높이가 모두 들어가는 것만',r:4,c:2},
+  {id:'D3',k:'d',t:'같은 기종이\n여러 대 비어 있는가?',r:5,c:1},
+  {id:'E',k:'p',t:'방금 빈 프린터가 그 기종이면 그것',s:'아니면 그 기종 중 먼저 비어 있던 것',r:5,c:2,w:330},
+  {id:'D4',k:'d',t:'고른 프린터에\n올릴 주문이 있는가?\n(소재 · 크기)',r:6,c:1},
+  {id:'F',k:'o',t:'프린터 배정 (02-2 끝)',r:7,c:1,go:'02-3'},
+  {id:'D5',k:'d',t:'받을 수 있는 다른\n빈 프린터가 있는가?',r:7,c:2},
+  {id:'G',k:'o',t:'대기',s:'새 주문이 오거나 프린터가 빌 때까지',r:8,c:2,w:380}],
+ edges:[['S','A'],['A','D1'],['D1','X','아니오',{d:1}],['X','A','다음 주문',{fs:'t',ts:'t',lp:'m',d:1}],['D1','B','예'],['B','D2'],
+  ['D2','D3','예'],['D2','C','아니오'],['D3','E','예'],['D3','D4','아니오'],['E','D4','',{fs:'b',ts:'t',my:-18}],
+  ['C','D4','',{fs:'r',ts:'t',ch:30,my:-18}],['D4','F','예'],['D4','D5','아니오',{fs:'r',ts:'t'}],['D5','F','예'],['D5','G','아니오']],
+ notes:["'들어간다' = 두 조건을 모두 만족: ① 부품 바닥이 판에 들어간다(돌려 놓아도 됨) ② 높이가 그 프린터의 높이 한계 이하",
+  {row:['기종','대수','판 크기 (가로 × 세로)','높이 한계']},{row:['S400','12대','400 × 300mm','400mm']},{row:['S450','2대','450 × 450mm','500mm']},
+  {row:['S600','2대','650 × 650mm','850mm']},{row:['S800','3대','800 × 800mm','650mm']},
+  {m:"S800은 판이 가장 크지만 높이 한계는 S600보다 낮다. 그래서 '가장 큰 판'이 아니라 '들어가는 기종 중 가장 작은 판'으로 고른다."}]},
+
+'03-1':{cols:3,rows:5,cw:440,
+ fixes:['분말 재고를 소재별로 셉니다. 02-3에서 판마다 소재가 정해지는데 재고는 하나로 묶여 있었습니다.',
+        '재고가 모자라 기다릴 때, 발주가 안 되어 있으면 먼저 발주합니다. 원래는 재고가 100kg 이상이면서 이 판에 필요한 양보다 적으면 발주가 나가지 않아 영원히 기다리는 경우가 있었습니다.',
+        '발주 전에 이미 발주했는지 확인해서 같은 소재를 두 번 발주하지 않습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n02-3에서 출력할 판이 정해짐',r:0,c:0,go:'02-3',in:1,w:360},
+  {id:'D1',k:'d',t:'이 판 소재의\n분말 재고가 필요한\n양 이상인가?',r:1,c:0},
+  {id:'D2',k:'d',t:'그 소재를\n이미 발주했는가?',r:1,c:1},
+  {id:'W',k:'p',t:'입고될 때까지 기다린다',r:1,c:2},
+  {id:'M',k:'p',t:'분말을 프린터로 옮겨 넣는다',s:'보관실 → 프린터',r:2,c:0},
+  {id:'O1',k:'p',t:'그 소재를 발주한다',s:'6시간 뒤 보관 용량(500kg)까지\n채워진다',r:2,c:1},
+  {id:'D3',k:'d',t:'그 소재 재고가\n100kg 아래로\n내려갔는가?',r:3,c:0},
+  {id:'D4',k:'d',t:'그 소재를\n이미 발주했는가?',r:3,c:1},
+  {id:'O2',k:'p',t:'그 소재를 발주한다',s:'6시간 뒤 보관 용량(500kg)까지\n채워진다',r:3,c:2},
+  {id:'E',k:'o',t:'03-2 빌드 준비로',r:4,c:0,go:'03-2'}],
+ edges:[['S','D1'],['D1','D2','아니오'],['D2','W','예'],['D2','O1','아니오'],['O1','W','',{fs:'r',ts:'b'}],
+  ['W','D1','입고되면 다시 확인',{fs:'t',ts:'t',lp:'m'}],['D1','M','예'],['M','D3'],['D3','D4','예'],['D3','E','아니오'],
+  ['D4','O2','아니오'],['D4','E','예',{fs:'b',ts:'r'}],['O2','E','',{fs:'b',ts:'r'}]],
+ notes:['재고는 소재별로 따로 센다. 소재마다 처음 재고는 300kg이다.',{m:'발주 기준 100kg, 입고 6시간, 보관 용량 500kg, 처음 재고 300kg은 근거 필요.'}]},
+
+'03-6':{cols:3,rows:8,cw:440,
+ fixes:['판 전체가 실패하면 판째로 03-7 폐기로 바로 가고, 다음 자리를 잡을 필요가 없으니 프린터도 바로 빕니다. 원래는 이 점선 갈래가 "남은 판은 04-1 분말 털기로" 경로에 합쳐져 있어서, 다 실패한 판이 04-1로 가는 것처럼 읽혔습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n03-5에서 식힘이 끝남',r:0,c:1,go:'03-5',in:1},
+  {id:'D1',k:'d',t:'오퍼레이터가\n비어 있는가?',r:1,c:1},
+  {id:'W1',k:'p',t:'프린터는 비지 못하고 기다린다',r:1,c:2},
+  {id:'P1',k:'p',t:'오퍼레이터가 판을 꺼낸다',s:'1시간쯤',r:2,c:1},
+  {id:'D2',k:'d',t:'판 전체가\n실패했는가?',r:3,c:1},
+  {id:'X',k:'p',d:1,t:'판째로 버린다',s:'다음 자리를 잡지 않으니\n프린터가 바로 빈다',r:3,c:0},
+  {id:'D3',k:'d',t:'다음 자리\n(분말 털기 대기 자리)가\n있는가?',r:4,c:1},
+  {id:'W2',k:'p',t:'판이 프린터 앞을 막고 기다린다',s:'대기 자리 수를 정했을 때만\n(기본은 제한 없음)',r:4,c:2},
+  {id:'O3',k:'o',d:1,t:'판째로\n03-7 폐기로',r:4,c:0,go:'03-7',note:'판 전체 실패'},
+  {id:'P2',k:'p',t:'다음 자리를 잡으면 프린터가 빈다',r:5,c:1},
+  {id:'O1',k:'o',t:'빈 프린터는\n02-2 프린터 고르기로',r:5,c:2,go:'02-2',note:'빈 프린터'},
+  {id:'O4',k:'o',d:1,t:'빈 프린터는\n02-2 프린터 고르기로',r:5,c:0,go:'02-2',note:'빈 프린터'},
+  {id:'P3',k:'p',t:'실패한 부품과 남은 판을 나눈다',r:6,c:1},
+  {id:'O2',k:'o',d:1,t:'실패한 부품은\n03-7 폐기로',r:6,c:0,go:'03-7',note:'실패 부품'},
+  {id:'E',k:'o',t:'남은 판은 판째로\n04-1 분말 털기로',r:7,c:1,go:'04-1'}],
+ edges:[['S','D1'],['D1','W1','아니오'],['W1','D1','',{fs:'t',ts:'t'}],['D1','P1','예'],['P1','D2'],['D2','X','예',{d:1}],
+  ['D2','D3','아니오'],['D3','W2','아니오'],['W2','D3','',{fs:'t',ts:'t'}],['D3','P2','예'],['P2','O1'],['P2','P3'],
+  ['P3','O2','',{d:1}],['P3','E','남은 판'],['X','O3','',{d:1}],['X','O4','',{d:1,fs:'l',ts:'l',ch:-30}]],
+ notes:['실선은 기본 흐름, 점선은 실패했을 때의 흐름이다.']},
+
+'05-4':{cols:3,rows:6,cw:440,
+ fixes:['불량 부품을 묶음에서 떼어 내는 단계를 넣었습니다.',
+        '메모에만 있던 "고친 부품을 다시 검사하는 동안 합격한 부품도 묶음째 기다린다"를 왼쪽 갈래로 그렸습니다. 재작업 부품이 다시 합격해 돌아오면 기다리던 합격품과 합쳐서 06-1로 보냅니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n05-1 · 05-2 · 05-3을 마친 묶음',r:0,c:1,go:['05-1','05-2','05-3'],in:1,w:380},
+  {id:'D1',k:'d',t:'찾은 불량이\n있는가?',r:1,c:1},
+  {id:'P1',k:'p',t:'불량 부품을 묶음에서 떼어 낸다',s:'합격한 나머지는 묶음으로 남는다',r:2,c:1},
+  {id:'D2',k:'d',t:'결함 종류별\n처리를 켰는가?',r:3,c:1},
+  {id:'O1',k:'o',t:'05-6 폐기로',s:'버리고 그 수만큼 다시 출력',r:3,c:2,go:'05-6',w:340,note:'폐기'},
+  {id:'D3',k:'d',t:'고칠 수 있는\n결함인가?',r:4,c:1},
+  {id:'O2',k:'o',t:'05-5 재작업으로',r:4,c:2,go:'05-5',note:'고칠 수 있는 불량'},
+  {id:'O3',k:'o',t:'05-6 폐기로',r:5,c:1,go:'05-6',note:'폐기'},
+  {id:'D4',k:'d',t:'재작업 중인 같은\n묶음 부품이 있는가?',r:2,c:0},
+  {id:'W',k:'p',t:'묶음 대기 자리에서 기다린다',s:'재작업 부품이 돌아와\n다시 합격할 때까지',r:3,c:0},
+  {id:'J',k:'p',t:'묶음을 다시 합친다',s:'기다리던 합격품이 있으면',r:4,c:0},
+  {id:'E',k:'o',t:'06-1 출하 대기로',r:5,c:0,go:'06-1',note:'합격'}],
+ edges:[['S','D1'],['D1','P1','예'],['D1','D4','아니오',{fs:'l',ts:'t'}],['P1','D4','합격품'],['P1','D2','떼어 낸 불량'],
+  ['D2','O1','아니오'],['D2','D3','예'],['D3','O2','예'],['D3','O3','아니오'],['D4','W','예'],['W','J'],['J','E'],
+  ['D4','J','아니오',{fs:'l',ts:'l',ch:-30}]],
+ notes:['불량률이 기본 0이라 기본 설정에서는 불량 처리가 일어나지 않는다.','못 찾은 불량은 합격처럼 그대로 출하된다.',
+  '고칠 수 있는 결함: 표면 결함, 서포트 자국 · 돌기, 치수 초과. 못 고치는 것은 폐기한다.',
+  '고친 부품을 다시 검사하는 동안 합격한 부품도 묶음째 함께 기다린다 (왼쪽 갈래).','재작업 후 다시 검사한 부품도 이 흐름으로 다시 들어온다.']},
+
+'05-6':{cols:1,rows:4,cw:560,
+ fixes:['"남은 합격 부품은 06-1 출하 대기로" 갈래를 05-4로 옮겼습니다. 이제 05-4에서 불량 부품을 떼어 내므로 05-6에는 버릴 부품만 옵니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n05-4에서 버릴 불량 부품',r:0,c:0,go:'05-4',in:1},
+  {id:'P1',k:'p',t:'폐기장으로 보낸다',r:1,c:0},
+  {id:'P2',k:'p',t:'다시 출력 대기열로 돌려보낸다',s:'버린 수만큼',r:2,c:0},
+  {id:'E',k:'o',t:'02-1 대기열 순서로',r:3,c:0,go:'02-1',note:'재출력'}],
+ edges:[['S','P1'],['P1','P2'],['P2','E']],
+ notes:['합격한 나머지 부품은 05-4에서 따로 06-1 출하 대기로 간다.']},
+
+'06-1':{cols:3,rows:5,cw:420,
+ fixes:['01-2에서 정한 "부분 출하 허용"을 반영했습니다. 허용한 주문은 모인 묶음부터 포장으로 보내고, 나머지는 계속 기다립니다. 원래는 이 값을 정해 놓고 어디에서도 쓰지 않았습니다.'],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n05 검사를 통과한 묶음',r:0,c:2,go:'05-4',in:1},
+  {id:'D1',k:'d',t:'늦어질 주문인가?\n(폐기 후 다시 출력하는\n주문, CT 주문)',r:1,c:2},
+  {id:'K',k:'p',t:'완제품 보관 구역에 둔다',s:'먼저 끝난 묶음을 둔다',r:1,c:1},
+  {id:'P1',k:'p',t:'출하 대기 자리로 간다',s:'주문 하나가 칸 하나를 쓴다',r:2,c:2},
+  {id:'D2',k:'d',t:'한 주문의 부품이\n다 모였는가?',r:3,c:2},
+  {id:'D3',k:'d',t:'부분 출하를\n허용한 주문인가?',r:3,c:1},
+  {id:'W',k:'p',t:'나머지 묶음을 기다린다',r:3,c:0},
+  {id:'P3',k:'p',t:'모인 묶음부터 먼저 보낸다',s:'나머지는 계속 기다린다',r:4,c:1},
+  {id:'E',k:'o',t:'06-2 포장으로',r:4,c:2,go:'06-2'}],
+ edges:[['S','D1'],['D1','K','예'],['D1','P1','아니오'],['K','D2','',{fs:'b',ts:'t',my:-16}],['P1','D2'],['D2','E','예'],
+  ['D2','D3','아니오'],['D3','P3','예'],['D3','W','아니오'],['W','D2','',{fs:'t',ts:'t'}],['P3','E']],
+ notes:['부분 출하를 허용한 주문(01-2 출하 조건)은 모인 묶음부터 포장·출하한다. 주문은 마지막 묶음이 나갈 때 끝난다 (06-3).']},
+
+/* ── 공통 규칙 C-1 ~ C-6 (새로 그린 흐름도) ── */
+'C-1':{cols:2,rows:5,cw:440,rh:150,
+ nodes:[
+  {id:'S',k:'o',t:'시작\n앞 공정에서 일이 끝남',r:0,c:0},
+  {id:'D1',k:'d',t:'다음 공정의 대기 자리가\n비어 있는가?',r:1,c:0},
+  {id:'W1',k:'p',t:'앞 공정 자리에서 기다린다',s:'대기 자리 수를 정했을 때만 (C-2)',r:1,c:1},
+  {id:'D2',k:'d',t:'옮길 수단이\n비어 있는가?',r:2,c:0},
+  {id:'W2',k:'p',d:1,t:'옮길 수단을 기다린다',s:'AMR을 붙였을 때만 (개선안 H)',r:2,c:1},
+  {id:'M',k:'p',t:'다음 공정으로 옮긴다',s:'기본 12분 고정',r:3,c:0},
+  {id:'E',k:'o',t:'다음 공정의 대기 줄로',r:4,c:0}],
+ edges:[['S','D1'],['D1','W1','아니오'],['W1','D1','',{fs:'t',ts:'t'}],['D1','D2','예'],['D2','W2','아니오',{d:1}],
+  ['W2','D2','',{fs:'t',ts:'t',d:1}],['D2','M','예'],['M','E']],
+ notes:['기본 설정: 이동 시간은 12분 고정이고, 옮길 수단은 따로 두지 않는다 (기다림 없음).',
+  '오퍼레이터가 프린터까지 걸어오는 시간은 기본에서 빠져 있다 (03-2).',
+  {m:'12분은 근거 필요. AMR을 붙이면 이동 시간 = 거리 ÷ 속도 + 싣고 내리는 시간으로 바꾼다.'}]},
+
+'C-2':{cols:2,rows:6,cw:440,rh:150,
+ nodes:[
+  {id:'S',k:'o',t:'시작\n판 · 묶음이 공정 앞에 도착',r:0,c:0},
+  {id:'D1',k:'d',t:'필요한 장비와 사람이\n모두 비어 있는가?',r:1,c:0},
+  {id:'E1',k:'o',t:'바로 작업 시작',r:1,c:1},
+  {id:'D0',k:'d',d:1,t:'대기 자리가\n남아 있는가?',r:2,c:0},
+  {id:'B',k:'p',d:1,t:'앞 공정을 막고 기다린다',s:'예: 판이 프린터 앞을 막는다 (03-6)',r:2,c:1},
+  {id:'Q',k:'p',t:'대기 줄에 선다',s:'긴급 주문이 든 것이 먼저, 그다음은 온 순서',r:3,c:0,w:360},
+  {id:'P',k:'p',t:'자원이 비면 줄 맨 앞부터 시작한다',s:'장비와 사람이 함께 필요하면 둘 다 빌 때',r:4,c:0,w:360},
+  {id:'E',k:'o',t:'작업 시작',r:5,c:0}],
+ edges:[['S','D1'],['D1','E1','예'],['D1','D0','아니오'],['D0','B','아니오',{d:1}],['B','D0','',{fs:'t',ts:'t',d:1}],
+  ['D0','Q','예'],['Q','P'],['P','E']],
+ notes:['기본 설정: 대기 자리 수에 제한이 없다. 그래서 앞 공정을 막는 일(점선)은 일어나지 않는다.',
+  '프린터 앞 줄은 02-1 대기열 순서를 따른다. 그 밖의 공정은 긴급 먼저, 그다음 온 순서다 (04-2).',
+  '출하 대기(06-1)는 주문 하나가 칸 하나를 쓴다. 묶음 대기(05-4)는 재작업 부품을 기다리는 자리다.',
+  {m:'자리 수를 정하면 막힘이 앞 공정으로 번진다. 자리 수는 공장 바닥 면적으로 정해야 한다 (근거 필요).'}]},
+
+'C-3':{cols:2,rows:5,cw:460,rh:150,
+ nodes:[
+  {id:'S',k:'o',t:'시작\n작업을 시작하려 함',r:0,c:0},
+  {id:'D1',k:'d',t:'사람이 필요한\n작업인가?',r:1,c:0},
+  {id:'A',k:'p',t:'시각과 상관없이 바로 시작한다',s:'예열 · 출력 · 냉각 · 열처리 · 와이어 컷 · 표면 처리',r:1,c:1,w:380},
+  {id:'D2',k:'d',t:'지금이\n근무 시간인가?',r:2,c:0},
+  {id:'W',k:'p',t:'다음 근무 시작까지 기다린다',s:'그동안 장비와 판은 묶여 있다',r:2,c:1},
+  {id:'D3',k:'d',d:1,t:'근무가 끝나기 전에\n마칠 수 있는가?',r:3,c:0},
+  {id:'X',k:'p',d:1,t:'끝까지 하고 퇴근할지\n다음 근무로 미룰지',s:'정해야 한다',r:3,c:1},
+  {id:'E',k:'o',t:'작업 시작',r:4,c:0}],
+ edges:[['S','D1'],['D1','A','아니오'],['D1','D2','예'],['D2','W','아니오'],['W','D2','',{fs:'t',ts:'t'}],['D2','D3','예'],
+  ['D3','X','아니오',{d:1}],['D3','E','예'],['X','E','',{fs:'b',ts:'r',d:1}]],
+ notes:['사람이 필요한 작업: 빌드 준비(03-2) · 판 꺼내기(03-6) · 분말 털기(04-1) · 서포트 제거(04-4)',
+  '검사(05-1 · 05-2) · 재작업(05-5) · 포장(06-2)도 사람이 한다.',
+  '사람 없이 도는 작업은 밤에도 계속된다. 다만 끝난 뒤 꺼내고 옮기는 일은 사람을 기다린다.',
+  {m:'근무 시간과 휴일은 아직 정하지 않았다. 개선안 손계산은 하루 8시간을 가정했다 (실험 A).'}]},
+
+'C-4':{cols:3,rows:5,cw:400,rh:150,nx:[0,330,720],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n작업 시간을 정해야 함',r:0,c:1},
+  {id:'D1',k:'d',t:'흐름도에 시간이\n어떻게 적혀 있는가?',r:1,c:1},
+  {id:'A',k:'p',t:'적힌 값을 그대로 쓴다',s:'예: 열처리 4시간, 냉각 1시간',r:2,c:0},
+  {id:'B',k:'p',t:'삼각분포에서 뽑는다',s:'예: 분말 준비 5 · 10 · 30분',r:2,c:1},
+  {id:'C',k:'p',t:'판 · 부품 값을 넣어 계산한다',s:'예: 출력 시간, 포장 시간',r:2,c:2},
+  {id:'P',k:'p',t:'정한 시간만큼 자원을 쓴다',r:3,c:1},
+  {id:'E',k:'o',t:'작업 끝',r:4,c:1}],
+ edges:[['S','D1'],['D1','A','값 하나',{fs:'l',ts:'t'}],['D1','B','세 값'],['D1','C','식',{fs:'r',ts:'t'}],
+  ['A','P','',{fs:'b',ts:'l'}],['B','P'],['C','P','',{fs:'b',ts:'r'}],['P','E']],
+ notes:['삼각분포 평균 = (빠르면 + 보통 + 늦으면) ÷ 3. 늦는 쪽이 길면 평균이 "보통"보다 커진다.',
+  {row:['시간','빠르면 · 보통 · 늦으면','삼각분포 평균']},
+  {row:['분말 준비 (03-2)','5분 · 10분 · 30분','15분']},
+  {row:['분말 털기 (04-1)','7분 30초 · 30분 · 5시간 30분','2시간 2분 30초']},
+  {row:['외관 검사 (05-1)','16초 · 20초 · 1분 20초','38.7초']},
+  {row:['치수 측정 (05-2)','1분 · 1분 30초 · 2분 30초','1분 40초']},
+  {row:['납기 (01-2)','7일 · 10일 · 14일','10.3일']},
+  {row:['긴급 납기 (01-2)','3일 · 4일 · 6일','4.3일']},
+  {m:'세 값을 삼각분포로 읽는 것은 가정이다. 주문 간격은 지수분포를 쓴다 (01-1).'}]},
+
+'C-5':{cols:2,rows:4,cw:460,rh:160,nx:[0,250,560],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n장비가 돌고 있음',r:0,c:0},
+  {id:'D1',k:'d',t:'고장이\n났는가?',r:1,c:0},
+  {id:'P1',k:'p',t:'멈추고 고친다',s:'하던 판 · 묶음은 장비 안에서 기다린다\n고친 뒤 멈춘 곳부터 이어서 한다 (03-3)',r:1,c:1,w:360},
+  {id:'D2',k:'d',t:'정기 점검할\n때가 됐는가?',r:2,c:0},
+  {id:'C',k:'p',t:'하던 일을 마친 뒤 점검한다',s:'예: 프린터는 판 3장마다 청소 30분 (03-2)',r:2,c:1,w:360},
+  {id:'E',k:'o',t:'계속 가동',r:3,c:0}],
+ edges:[['S','D1'],['D1','P1','예'],['D1','D2','아니오'],['P1','D2','',{fs:'b',ts:'t',my:-16}],['D2','C','예'],['D2','E','아니오'],
+  ['C','E','',{fs:'b',ts:'r'}]],
+ notes:['가용률 = 고장 간격 ÷ (고장 간격 + 수리 시간)',
+  {row:['정해야 할 값','뜻','지금']},
+  {row:['고장 간격','고장과 고장 사이 가동 시간','값 없음']},
+  {row:['수리 시간','멈춘 뒤 다시 돌 때까지','값 없음']},
+  {row:['정기 점검','프린터 청소: 판 3장마다 30분','03-2에 있음']},
+  {m:'고장 간격과 수리 시간이 없어 지금은 고장이 일어나지 않는다. 프린터부터 근거를 찾아야 한다.'}]},
+
+'C-6':{cols:2,rows:5,cw:460,rh:150,nx:[0,250,560],
+ nodes:[
+  {id:'S',k:'o',t:'시작\n자재를 쓰려 함',r:0,c:0},
+  {id:'D1',k:'d',t:'재고가 필요한 양\n이상인가?',r:1,c:0},
+  {id:'W',k:'p',t:'입고될 때까지 기다린다',s:'발주가 안 되어 있으면 먼저 발주한다',r:1,c:1},
+  {id:'U',k:'p',t:'필요한 만큼 꺼내 쓴다',r:2,c:0},
+  {id:'D2',k:'d',t:'재고가 발주 기준\n아래로 내려갔는가?',r:3,c:0},
+  {id:'O',k:'p',t:'발주한다',s:'이미 발주했으면 넘어간다\n입고 시간 뒤 보관 용량까지 채워진다',r:3,c:1,w:340},
+  {id:'E',k:'o',t:'작업 계속',r:4,c:0}],
+ edges:[['S','D1'],['D1','W','아니오'],['W','D1','',{fs:'t',ts:'t'}],['D1','U','예'],['U','D2'],['D2','O','예'],['D2','E','아니오'],
+  ['O','E','',{fs:'b',ts:'r'}]],
+ notes:[{row:['자재','발주 기준 · 입고 · 용량','지금']},
+  {row:['금속 분말 (소재별)','100kg · 6시간 · 500kg','03-1에 있음']},
+  {row:['아르곤 가스','—','재고를 세지 않음']},
+  {row:['빌드 판','—','재고를 세지 않음']},
+  {row:['포장재','—','재고를 세지 않음']},
+  {m:'분말만 재고를 센다. 나머지는 모자라지 않는다고 가정한다. 판을 다시 쓰려면 판 재고와 재연마도 정해야 한다.'}]}
+};
+
+/* ── 공정 사이 연결 ──
+   이미지 위에서 누를 수 있는 곳: [x1,y1,x2,y2, 대상 공정들, 'i'=들어옴/'o'=나감, 설명, 'r'=네모 모양]
+   s = 좌표를 잰 기준 크기 [가로, 세로] (이미지 비율과 같음) */
+const LINKS={
+"01-1":{s:[1806,2000],h:[[258,1238,870,1366,['01-2'],'o']]},
+"01-2":{s:[1701,2000],h:[[593,30,1108,140,['01-1'],'i'],[593,1612,1108,1720,['02-1'],'o']]},
+"02-1":{s:[2000,1231],h:[[696,35,1302,163,['01-2'],'i'],[70,205,567,333,['03-7','05-6'],'i','재출력'],[696,862,1302,990,['02-2'],'o']]},
+"02-2":{s:[1732,2000],h:[[557,28,1042,130,['02-1','03-6'],'i'],[557,1352,1042,1442,['02-3'],'o']]},
+"02-3":{s:[1651,2000],h:[[540,28,1010,125,['02-2'],'i'],[1110,1078,1495,1177,['03-1'],'o']]},
+"03-1":{s:[2000,1311],h:[[696,35,1302,163,['02-3'],'i'],[696,917,1302,1030,['03-2'],'o']]},
+"03-2":{s:[2000,1787],h:[[696,35,1302,163,['03-1'],'i'],[696,1385,1302,1498,['03-3'],'o']]},
+"03-3":{s:[2000,1063],h:[[696,35,1302,163,['03-2'],'i'],[696,717,1302,830,['03-4'],'o']]},
+"03-4":{s:[2000,1014],h:[[696,35,1302,163,['03-3'],'i'],[1431,397,1927,527,['03-6'],'o','실패 부품 표시','r'],[696,660,1302,773,['03-5'],'o']]},
+"03-5":{s:[997,771],h:[[50,40,945,210,['03-4'],'i'],[50,560,945,718,['03-6'],'o']]},
+"03-6":{s:[1956,1904],h:[[681,35,1274,160,['03-5'],'i'],[1399,1225,1885,1350,['02-2'],'o','빈 프린터'],[70,1378,556,1502,['03-7'],'o','실패 부품'],[681,1543,1274,1668,['04-1'],'o']]},
+"03-7":{s:[997,1001],h:[[50,40,945,235,['03-6'],'i'],[52,780,945,950,['02-1'],'o','재출력']]},
+"04-1":{s:[2000,1297],h:[[696,35,1302,163,['03-6'],'i'],[696,855,1302,968,['04-2'],'o']]},
+"04-2":{s:[2000,1298],h:[[696,35,1302,163,['04-1'],'i'],[696,944,1302,1057,['04-3'],'o']]},
+"04-3":{s:[2000,1313],h:[[696,35,1302,163,['04-2'],'i'],[696,945,1302,1073,['04-4'],'o']]},
+"04-4":{s:[2000,1442],h:[[696,35,1302,163,['04-3'],'i'],[1431,848,1927,962,['04-5'],'o','HIP 필요'],[696,1047,1302,1160,['04-6'],'o']]},
+"04-5":{s:[2000,1183],h:[[696,35,1302,163,['04-4'],'i'],[696,789,1302,902,['04-6'],'o']]},
+"04-6":{s:[2000,1231],h:[[696,35,1302,163,['04-4','04-5'],'i'],[70,205,567,333,['05-5'],'i','표면 재처리'],[696,789,1302,902,['05-1'],'o']]},
+"05-1":{s:[2000,1371],h:[[696,35,1302,163,['04-6'],'i'],[70,205,567,333,['05-5'],'i','외관부터 재검사'],[1431,818,1927,932,['05-4'],'o','일반 검사'],[696,1018,1302,1131,['05-2'],'o']]},
+"05-2":{s:[2000,1477],h:[[696,35,1302,200,['05-1'],'i'],[70,306,567,434,['05-5'],'i','치수부터 재검사'],[1431,880,1927,993,['05-3'],'o','CT 주문'],[696,1075,1302,1188,['05-4'],'o']]},
+"05-3":{s:[997,1001],h:[[50,40,945,235,['05-2'],'i'],[52,780,945,950,['05-4'],'o']]},
+"05-4":{s:[2000,1405],h:[[696,35,1302,163,['05-1','05-2','05-3'],'i'],[70,250,567,363,['06-1'],'o','합격'],[1431,472,1927,600,['05-6'],'o','폐기'],[1431,709,1927,822,['05-5'],'o','고칠 수 있는 불량'],[696,908,1302,1021,['05-6'],'o','폐기']]},
+"05-5":{s:[2000,1301],h:[[696,35,1302,163,['05-4'],'i'],[45,499,595,627,['04-6','05-1'],'o','표면 재처리'],[1431,737,1927,850,['05-1'],'o','외관부터 재검사'],[696,898,1302,1012,['05-2'],'o','치수부터 재검사']]},
+"05-6":{s:[1914,1001],h:[[52,45,943,240,['05-4'],'i'],[1131,300,1862,490,['06-1'],'o','남은 합격 부품'],[52,780,943,948,['02-1'],'o','재출력']]},
+"06-1":{s:[2000,1174],h:[[684,35,1313,170,['05-4','05-6'],'i'],[684,1018,1313,1137,['06-2'],'o']]},
+"06-2":{s:[1915,1379],h:[[52,52,943,240,['06-1'],'i'],[52,1160,943,1327,['06-3'],'o']]},
+"06-3":{s:[997,1001],h:[[50,40,945,235,['06-2'],'i'],[52,780,945,950,['06-4'],'o']]},
+"06-4":{s:[1914,879],h:[[52,45,943,240,['06-3'],'i']]}
+};
+
+/* ── 메인 흐름도 그리기 ── */
+const svg=document.getElementById('map');
+/* ── 개선이 필요한 곳 (첫 화면 표시) ──
+   lv: 손계산으로 매긴 심각도. 3 심각 · 2 주의 · 1 확인
+   실험 결과가 나오면 t(목표)와 v(실험 값)를 숫자로 넣는다. dir: 'down' 낮을수록 좋음, 'up' 높을수록 좋음.
+   t와 v가 둘 다 있으면 lv 대신 "목표에서 얼마나 벗어났는가"로 심각도를 다시 매긴다 (HOT_CUT).
+   시간 · 일 지표(rel): 목표보다 20%까지 나쁨 = 확인, 50%까지 = 주의, 그보다 나쁨 = 심각
+   비율 지표(pt, 단위가 %): 목표와 5%p까지 = 확인, 15%p까지 = 주의, 그보다 나쁨 = 심각 */
+const HOT_CUT={rel:[20,50],pt:[5,15]};
+const HOT={
+ '03-6':{lv:3,sig:'근무 밖 평균 5.3시간 대기',why:'근무 밖에 끝난 판은 꺼낼 사람이 없어 프린터가 묶인다. 하루 8시간 근무로 계산했다.',kpi:'프린터가 오퍼레이터를 기다린 시간',unit:'시간',dir:'down',t:null,v:null,x:'A'},
+ '03-2':{lv:3,sig:'근무 밖 평균 5.3시간 대기',why:'찍을 판이 정해져도 근무 밖에는 준비할 사람이 없다. 1명이 프린터 19대를 맡고 하루 4.8장까지 처리한다.',kpi:'오퍼레이터 이용률',unit:'%',dir:'down',t:null,v:null,x:'A'},
+ '05-3':{lv:3,sig:'납기의 70~90%',why:'보통 납기 10일 중 7~9일을 외주 CT가 쓴다. 나머지 공정에는 1~3일만 남는다.',kpi:'CT 주문의 정시 납기율',unit:'%',dir:'up',t:null,v:null,x:'F'},
+ '04-2':{lv:2,sig:'하루 6장 한계',why:'오븐 1대가 판 1장씩 4시간이다. 오퍼레이터를 늘리면 여기가 먼저 막힌다.',kpi:'오븐 앞 대기 시간',unit:'시간',dir:'down',t:null,v:null,x:'I'},
+ '04-3':{lv:2,sig:'2시간 ↔ 4~21시간',why:'지금은 2시간 고정인데 흐름도의 근거 식대로면 가장 작은 판도 4시간이다. 그러면 하루 6장 이하다.',kpi:'와이어 컷 가동률',unit:'%',dir:'down',t:null,v:null,x:''},
+ '04-1':{lv:2,sig:'하루 3.9~16장',why:'분말 털기 시간이 7분 30초~5시간 30분이라, 분포를 어떻게 두느냐에 따라 처리 능력이 4배 달라진다.',kpi:'분말 털기 대기 시간',unit:'시간',dir:'down',t:null,v:null,x:''},
+ '04-4':{lv:2,sig:'부품 20개 = 8시간',why:'부품마다 24분이다. 후처리 작업자 2명이 분말 털기 · 재작업 · 포장도 함께 맡는다.',kpi:'후처리 작업자 이용률',unit:'%',dir:'down',t:null,v:null,x:''},
+ '02-3':{lv:2,sig:'판 한 장 고정 220분',why:'30% · 12시간 · 48시간 기준에 근거가 없다. 덜 채우면 판 수가 늘고, 많이 채우면 기다림이 늘어난다.',kpi:'평균 리드타임',unit:'일',dir:'down',t:null,v:null,x:'B'},
+ '02-1':{lv:1,sig:'다른 규칙과 비교한 적 없음',why:'긴급 먼저 + 납기 빠른 순이 가장 나은지 확인하지 않았다.',kpi:'정시 납기율',unit:'%',dir:'up',t:null,v:null,x:'C'},
+ '02-2':{lv:1,sig:'S600 2대에 몰림',why:'높이 650mm가 넘는 부품은 S600 2대에만 들어간다.',kpi:'S600 앞 대기 시간',unit:'시간',dir:'down',t:null,v:null,x:'D'},
+ '03-1':{lv:1,sig:'100kg = 입고 6시간분',why:'시간당 16.7kg 넘게 쓰면 입고 전에 분말이 바닥난다.',kpi:'분말 품절 대기',unit:'시간',dir:'down',t:null,v:null,x:'E'},
+ '04-5':{lv:1,sig:'하루 6묶음 한계',why:'장비 1대가 묶음마다 4시간이다. 장비 목록에 없어 외주일 수도 있다.',kpi:'HIP 앞 대기 시간',unit:'시간',dir:'down',t:null,v:null,x:'G'}
+};
+const HLV=['충족','확인','주의','심각'];
+const hotMeasured=h=>h.t!=null&&h.v!=null;
+const hotGap=h=>{const d=h.dir==='up'?h.t-h.v:h.v-h.t;return h.unit==='%'?d:d/h.t*100};   /* 나쁜 쪽으로 벗어난 크기: 비율 지표는 %p, 나머지는 % */
+const hotLv=h=>{if(!hotMeasured(h))return h.lv;const g=hotGap(h),c=h.unit==='%'?HOT_CUT.pt:HOT_CUT.rel;return g<=0?0:g<=c[0]?1:g<=c[1]?2:3};
+const colX=i=>30+i*428, CW=376, BX=34, BW=308, BH=65;
+const rowY=j=>169+j*101;
+const idx=id=>[+id.slice(0,2)-1,+id.slice(3)-1];
+const box=id=>{const[i,j]=idx(id);return{x:colX(i)+BX,y:rowY(j)}};
+const cx=id=>box(id).x+BW/2;
+const bot=id=>[cx(id),box(id).y+BH], top=id=>[cx(id),box(id).y];
+const rgt=id=>[box(id).x+BW,box(id).y+BH/2], lft=id=>[box(id).x,box(id).y+BH/2];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const edges=[];
+const E=(pts,d)=>edges.push({pts,d});
+const chain=(...ids)=>{for(let k=0;k<ids.length-1;k++)E([bot(ids[k]),top(ids[k+1])])};
+for(let i=0;i<5;i++)E([[colX(i)+CW,100],[colX(i+1),100]]);
+chain('01-1','01-2');
+chain('02-1','02-2','02-3');
+chain('03-1','03-2','03-3','03-4','03-5','03-6'); E([bot('03-6'),top('03-7')],1);
+chain('04-1','04-2','04-3','04-4'); E([bot('04-4'),top('04-5')],1); E([bot('04-5'),top('04-6')],1);
+{const[a,b]=[rgt('04-4'),rgt('04-6')];E([a,[a[0]+17,a[1]],[a[0]+17,b[1]],b])}
+chain('05-1','05-2','05-3','05-4'); E([bot('05-4'),top('05-5')],1);
+{const[a,b]=[lft('05-4'),lft('05-6')];E([a,[a[0]-18,a[1]],[a[0]-18,b[1]],b],1)}
+{const[a,b]=[rgt('05-5'),rgt('05-1')];E([a,[a[0]+18,a[1]],[a[0]+18,b[1]],b],1)}
+chain('06-1','06-2','06-3','06-4');
+/* 되돌아가는 흐름 (세부 흐름도 기준) */
+{const a=bot('03-7'),t=rgt('02-1');E([a,[a[0],908],[t[0]+17,908],[t[0]+17,t[1]],t],1)}   /* 03-7 → 02-1 실패 부품 재출력 */
+{const a=bot('05-6'),t=lft('02-1');E([a,[a[0],952],[t[0]-17,952],[t[0]-17,t[1]],t],1)}   /* 05-6 → 02-1 불량 부품 재출력 */
+{const[a,b]=[rgt('05-5'),rgt('05-2')];E([a,[a[0]+18,a[1]],[a[0]+18,b[1]],b],1)}         /* 05-5 → 05-2 치수부터 재검사 */
+{const a=[lft('05-5')[0],lft('05-5')[1]+14],t=bot('04-6');E([a,[1716,a[1]],[1716,790],[t[0],790],t],1)} /* 05-5 → 04-6 표면 재처리 */
+
+let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>`;
+STAGES.forEach((s,i)=>{
+  const x=colX(i);
+  h+=`<rect class="col" x="${x}" y="28" width="${CW}" height="838"/>`;
+  h+=`<text x="${x+CW/2}" y="88" text-anchor="middle" font-size="34" font-weight="800">${s.n} ${esc(s.ko)}</text>`;
+  h+=`<text x="${x+CW/2}" y="130" text-anchor="middle" font-size="22" style="fill:var(--mute)">${esc(s.en)}</text>`;
+});
+h+=`<text x="945" y="899" text-anchor="middle" font-size="23">실패 부품 재출력</text>`;
+h+=`<text x="1609" y="824" text-anchor="middle" font-size="20">표면 재처리</text>`;
+h+=`<text x="1417" y="943" text-anchor="middle" font-size="23">불량 부품 재출력</text>`;
+h+=edges.map(e=>`<path class="e${e.d?' d':''}" marker-end="url(#ah)" d="M${e.pts.map(p=>p.join(',')).join('L')}"/>`).join('');
+STAGES.forEach(s=>s.steps.forEach(([id,name,d])=>{
+  const b=box(id),lv=HOT[id]?hotLv(HOT[id]):0;
+  h+=`<g class="step${lv?' hot h'+lv:''}" data-id="${id}" tabindex="0" role="link" aria-label="${id} ${esc(name)} 세부 flowchart 보기${lv?', 개선 필요 '+HLV[lv]:''}">${lv?`<title>${HLV[lv]}: ${esc(HOT[id].sig)}</title>`:''}<rect class="box${d?' d':''}" x="${b.x}" y="${b.y}" width="${BW}" height="${BH}"/><text x="${b.x+BW/2}" y="${b.y+42}" text-anchor="middle" font-size="26">${id} ${esc(name)}</text>${lv?`<g class="hbd"><rect x="${b.x+BW-62}" y="${b.y-15}" width="70" height="29" rx="4"/><text x="${b.x+BW-27}" y="${b.y+6}" text-anchor="middle" font-size="19" font-weight="800">${HLV[lv]}</text></g>`:''}</g>`;
+}));
+h+=`<rect class="cbar" x="30" y="1000" width="2516" height="66"/><text x="52" y="1044" font-size="31" font-weight="800">C 공통 규칙</text><g id="citems"></g>`;
+svg.innerHTML=h;
+
+/* 공통 규칙 항목: 글자 폭을 재서 원본처럼 가운데 정렬 */
+const cg=document.getElementById('citems');
+cg.innerHTML=COMMON.steps.map(([id,name])=>`<g class="step" data-id="${id}" tabindex="0" role="link" aria-label="${id} ${esc(name)} 세부 flowchart 보기"><rect class="chit" y="1010" height="46"/><text y="1043" font-size="25">${id} ${esc(name)}</text></g>`).join('')+COMMON.steps.slice(1).map(()=>`<text class="sep" y="1041" font-size="25" text-anchor="middle">·</text>`).join('');
+const layoutC=()=>{
+  const items=[...cg.querySelectorAll('.step')],seps=[...cg.querySelectorAll('.sep')],gap=58;
+  const ws=items.map(g=>g.querySelector('text').getComputedTextLength());
+  let x=1405-(ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1))/2;
+  items.forEach((g,k)=>{
+    g.querySelector('text').setAttribute('x',x);
+    const r=g.querySelector('rect');r.setAttribute('x',x-10);r.setAttribute('width',ws[k]+20);
+    x+=ws[k];if(seps[k]){seps[k].setAttribute('x',x+gap/2)}x+=gap;
+  });
+};
+layoutC();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutC);
+
+const go=id=>{location.hash='s'+id.toLowerCase()};
+svg.addEventListener('click',e=>{const g=e.target.closest('.step');if(g)go(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.step');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(g.dataset.id)}});
+
+/* ── 세부 페이지 ── */
+/* ── 공정별 설명 ── w 하는 일 · r 쓰는 자원 · v [이름, 값, 근거 상태, 비고] · k 재는 지표 · x 관련 개선 실험 · q 고민한 점 · use 이 규칙을 쓰는 공정
+   근거 상태: s 근거 있음 · u 출처 미표기 · n 근거 필요 · d 정해야 함 · r 정한 규칙 */
+const ST={s:['근거 있음','흐름도에 출처가 적혀 있다'],u:['출처 미표기','값은 있지만 어디서 온 값인지 흐름도에 없다'],n:['근거 필요','흐름도에 "근거 필요"라고 적혀 있다'],d:['정해야 함','값이 아직 없거나 기능을 꺼 둔 값이다'],r:['정한 규칙','자료가 아니라 팀이 정한 운영 규칙이다']};
+const XN={A:'오퍼레이터 인원·근무',B:'출력 시작 조건',C:'대기열 순서',D:'프린터 배정',E:'분말 발주·재사용',F:'외부 CT',G:'HIP',H:'AMR 대수',I:'열처리 오븐'};
+const META={
+'01-1':{w:'주문이 들어오는 간격을 만든다. 해가 바뀌면 연간 주문 수준을, 분기가 바뀌면 평균 간격을 다시 정한다.',r:'없음 (입력)',
+ v:[['연간 주문 건수','2022년 412건 · 2023년 317건 · 2024년 401건 · 2025년 475건 중 하나를 같은 확률로','s','DART 정기보고서의 3D 프린팅 서비스 납품 수량. 서비스 전체 기준이고 PBF 몫은 공시에 없다'],
+    ['분기 비율','1분기 16.5% · 2분기 25.8% · 3분기 22.1% · 4분기 35.6%','u','흐름도에는 "2025·2026년 분기 평균"으로만 적혀 있다'],
+    ['주문 간격','지수분포. 평균 = 2,184시간 ÷ (연간 건수 × 분기 비율), 12.9~41.8시간','u','']],
+ k:'주문 도착률',x:'',
+ q:['하루 주문 수로 바꾸면 가장 한가한 분기(2023년 1분기)는 0.57건, 가장 바쁜 분기(2025년 4분기)는 1.86건이다. 4분기가 1분기의 2배 넘게 몰린다.',
+    '공시에는 PBF 주문만의 건수가 없어 서비스 전체 건수를 썼다. 실제 PBF 주문은 이보다 적을 수 있다.',
+    '분기가 바뀌면 뽑아 둔 간격을 버리고 새 평균으로 다시 뽑는다. 지수분포는 지난 시간을 기억하지 않으므로 이렇게 해도 도착률이 틀어지지 않는다.']},
+'01-2':{w:'도착한 주문의 내용(부품 종류 · 크기 · 수량 · 소재 · HIP · 검사 수준)과 납기, 출하 조건을 정한다.',r:'없음 (입력)',
+ v:[['부품 종류 수','1~4개, 10건 중 7건은 1개','u',''],
+    ['부품 크기','어느 기종에든 들어가는 범위 안 (02-2 기종 표)','u',''],
+    ['수량','맞춤형 · 시제품형 · 소량형 · 양산형에 따라 다름','n','분포 값이 흐름도에 없다'],
+    ['소재 종류와 비율','값 없음','n',''],
+    ['HIP · CT 주문 비율','값 없음','n',''],
+    ['납기','보통 10일, 빠르면 7일, 길면 14일','s','7~14일은 링크솔루션 홈페이지의 리드타임. "보통 10일"은 근거 필요'],
+    ['긴급 주문','10건 중 1건. 수량 20개 이하이고 3일 안에 끝낼 수 있는 주문만. 납기 보통 4일 (3~6일)','n',''],
+    ['출하 조건','부분 출하 허용 여부, 다른 고객과 같은 판 허용 여부','d','허용 비율이 흐름도에 없다']],
+ k:'납기 (06-4 판정의 기준)',x:'CF',
+ q:['"3일 안에 끝낼 수 있는 주문"을 접수할 때 어떻게 알아낼지 정해야 한다. 예상 출력 시간에 후처리 고정 시간을 더해 보는 방법이 있다.',
+    'CT 주문은 외주만 7~9일이라 긴급이 될 수 없다 (05-3).',
+    '주문 하나가 판 몇 장을 쓰는지는 수량과 크기에서 나온다. 이 값이 없으면 하루 판 수를 계산할 수 없어 모든 이용률 손계산이 열린 채로 남는다.']},
+'02-1':{w:'새 주문과 재출력 주문을 생산 대기열에 넣고 줄 서는 순서를 정한다.',r:'없음 (결정)',
+ v:[['대기열 순서','긴급 주문이 먼저, 그다음은 납기가 빠른 순','r',''],
+    ['재출력 주문의 납기','처음 납기 그대로','r','가정 (03-7)']],
+ k:'대기열 길이, 대기 시간',x:'C',
+ q:['재출력 주문은 납기가 처음 그대로라 대부분 줄 앞쪽에 선다. 새 주문이 그만큼 밀린다.',
+    '긴급 우선이 보통 주문을 얼마나 늦추는지는 실험 C의 C4(긴급 우선 끔)로 본다.']},
+'02-2':{w:'대기열 맨 앞 주문의 부품이 들어가는 프린터를 고른다.',r:'프린터 19대 (S400 12대 · S450 2대 · S600 2대 · S800 3대)',
+ v:[['S400','12대, 판 400 × 300mm, 높이 한계 400mm','u',''],['S450','2대, 판 450 × 450mm, 높이 한계 500mm','u',''],
+    ['S600','2대, 판 650 × 650mm, 높이 한계 850mm','u',''],['S800','3대, 판 800 × 800mm, 높이 한계 650mm','u',''],
+    ['기종 고르는 규칙','들어가는 기종 중 판이 가장 작은 것','r','오류를 고친 규칙']],
+ k:'기종별 가동률, 기종별 대기 시간',x:'D',
+ q:['높이 650mm가 넘는 부품은 S600 2대에만 들어간다. 이런 부품이 많으면 S600 앞에만 줄이 생긴다.',
+    '작은 판 우선은 판 낭비를 줄이지만, 비어 있는 큰 프린터를 두고 작은 프린터를 기다리게 만들 수 있다.']},
+'02-3':{w:'고른 프린터의 빈 판에 대기열 순서대로 주문을 올리고, 지금 출력을 시작할지 더 모을지 정한다.',r:'없음 (결정)',
+ v:[['출력 시작 채움 기준','판 바닥이 30% 이상 차면 시작','n',''],
+    ['기다림 기준','12시간 넘게 기다린 주문이나 납기가 48시간 안으로 남은 주문이 있으면 시작','n',''],
+    ['높이 차 한도','판에 올린 가장 높은 부품과 150mm 넘게 차이 나면 건너뛴다','u',''],
+    ['기종 건너뛰기','판이 여러 장 필요한 주문은 다른 기종에서 판당 2배 넘게 올릴 수 있으면 건너뛴다','u',''],
+    ['오래 기다린 주문','36시간 넘게 기다린 주문은 기종을 가리지 않고 올린다','u',''],
+    ['판의 소재','처음 올린 주문이 정한다','r','']],
+ k:'판 채움률, 찍은 판 수, 주문이 판을 기다린 시간',x:'BC',
+ q:['채움 30%는 바닥 면적 기준이다. 높이는 150mm 규칙으로 따로 맞춘다. 판의 출력 시간은 가장 높은 부품이 정하기 때문이다.',
+    '주문을 나누면 한 주문이 여러 프린터에서 동시에 찍힌다. 그래서 06-1에서 다시 모으는 단계가 필요하다.',
+    '출력 시작 조건 세 값(30% · 12시간 · 48시간)은 실험 B에서 바꿔 본다.']},
+'03-1':{w:'판 소재의 분말 재고를 확인해 프린터에 넣는다. 모자라면 발주하고 기다린다.',r:'분말 보관실 (소재별 재고)',
+ v:[['처음 재고','소재마다 300kg','n',''],['발주 기준','100kg 아래로 내려가면 발주','n',''],['입고 시간','6시간','n',''],['보관 용량','500kg까지 채워진다','n',''],
+    ['판마다 필요한 분말 양','값 없음','d','']],
+ k:'분말 품절 대기, 평균 재고량, 발주 횟수',x:'E',
+ q:['판마다 필요한 분말 양을 어떻게 셀지 정해야 한다. 판 넓이 × 가장 높은 부품 높이 × 분말 밀도로 세는 방법이 있다.',
+    '분말을 보관실에서 프린터로 누가 옮기는지 흐름도에 없다. 오퍼레이터가 한다면 판 한 장에 드는 오퍼레이터 시간이 늘어난다.',
+    '입고 6시간이 밤과 휴일에도 흐르는지 정해야 한다 (C-3).']},
+'03-2':{w:'오퍼레이터가 판을 설치하고 분말을 준비한다. 그다음 기계가 혼자 아르곤을 채우고 예열한다.',r:'오퍼레이터 1명 (03-6과 함께 맡음), 프린터',
+ v:[['판 설치','보통 20분','u',''],['분말 준비','보통 10분, 빠르면 5분, 늦으면 30분','u',''],['장비 청소','판 3장을 찍을 때마다 30분','u',''],
+    ['아르곤 채우기 · 예열','1시간쯤, 사람 없이','u',''],['걸어오는 시간','기본에서 빠져 있다','d','']],
+ k:'프린터가 오퍼레이터를 기다린 시간, 오퍼레이터 이용률',x:'AB',
+ q:['여러 프린터가 기다리면 긴급 주문이 든 판이 먼저다.',
+    '분말 준비를 삼각분포로 읽으면 평균이 15분이다. "보통 10분"으로 계산한 판당 100분은 평균으로는 105분이 된다 (C-4).',
+    '오퍼레이터가 03-6 판 꺼내기도 맡으므로, 준비와 꺼내기 중 무엇을 먼저 할지 순서 규칙이 필요하다.']},
+'03-3':{w:'사람 없이 한 층씩 분말을 깔고 레이저로 녹여 쌓는다.',r:'프린터 (사람 없음)',
+ v:[['출력 시간 식','기본 시간 + 층 수 × 층 하나 까는 시간 + 판 위 금속 부피 ÷ 출력 속도','u',''],['출력 기본 시간','값 없음','n',''],
+    ['층 두께 · 층 까는 시간 · 기종별 출력 속도','값 없음','d','']],
+ k:'프린터 가동률, 찍은 판 수',x:'B',
+ q:['층 수는 판에서 가장 높은 부품이 정한다. 낮은 부품을 높은 부품과 같이 올리면 낮은 부품도 그만큼 오래 묶인다.',
+    '출력 시간은 리드타임에서 가장 큰 몫일 가능성이 높은데 식의 계수가 아직 없다. 가장 먼저 근거를 찾아야 할 값이다.']},
+'03-4':{w:'출력이 끝난 판에서 실패한 부품을 가려 표시한다. 가르는 일은 식히고 꺼낸 뒤 03-6에서 한다.',r:'없음 (판정)',
+ v:[['출력 실패 확률','기본 0','d','기능을 꺼 둔 값이다'],['버리는 단위','판 전체를 버릴지, 실패한 부품만 버릴지 설정으로 고른다','r','']],
+ k:'출력 실패율',x:'',
+ q:['실패 확률이 0이면 03-7 폐기와 재출력 흐름이 한 번도 돌지 않는다. 0보다 큰 값을 넣어야 되돌아가는 흐름을 검증할 수 있다.',
+    '판 단위로 버리는지 부품 단위로 버리는지에 따라 재출력 양이 크게 달라진다.']},
+'03-5':{w:'장비 안에서 판을 식힌다. 이때도 프린터는 다른 판을 받을 수 없다.',r:'프린터 (사람 없음)',
+ v:[['냉각 시간','1시간 고정','n','']],
+ k:'프린터 묶임 시간',x:'B',
+ q:['판 크기에 따라 냉각 시간을 다르게 둘지 정해야 한다. 흐름도의 온도 확인 갈래가 그때 쓰인다.']},
+'03-6':{w:'오퍼레이터가 판을 꺼내 프린터를 비우고, 실패한 부품을 가른다.',r:'오퍼레이터 1명 (03-2와 함께 맡음), 프린터',
+ v:[['판 꺼내기','1시간쯤','u',''],['다음 대기 자리 수','기본은 제한 없음','r','C-2']],
+ k:'프린터가 오퍼레이터를 기다린 시간',x:'A',
+ q:['출력이 끝나도 오퍼레이터가 꺼내기 전에는 프린터가 비지 않는다. 근무 시간 밖에 끝난 판은 다음 근무까지 기다린다.',
+    '하루 8시간 근무이고 끝나는 시각이 고르게 퍼진다면 이 기다림은 평균 5.3시간이다 (개선안의 병목 손계산).']},
+'03-7':{w:'실패한 부품을 기록하고 버린 뒤, 버린 수만큼 주문을 대기열로 되돌린다.',r:'폐기장 (이동은 C-1)',
+ v:[['재출력 주문의 납기','처음 납기 그대로','r','가정']],
+ k:'폐기 수, 재출력 횟수',x:'C',
+ q:['프린터별 실패 수를 기록해 두면 03-4 실패 확률의 근거로 쓸 수 있다.']},
+'04-1':{w:'판과 부품에 남은 분말을 털어 낸다.',r:'분말 털기 장비 1대와 후처리 작업자 (2명 중 1명)',
+ v:[['분말 털기 시간','보통 30분, 단순한 부품은 7분 30초, 내부 통로가 긴 부품은 5시간 30분','u',''],['공정 사이 이동','12분','n','C-1'],
+    ['분말 회수율','값 없음','n','재사용을 켤 때만 쓴다']],
+ k:'후처리 작업자 이용률, 분말 털기 대기 시간',x:'E',
+ q:['가장 짧은 시간과 가장 긴 시간이 44배 차이다. 삼각분포로 읽으면 평균이 약 2시간으로 "보통 30분"의 4배가 된다. 분포 모양부터 정해야 한다 (C-4).',
+    '장비와 작업자를 함께 잡아야 시작한다. 장비가 비어 있어도 작업자가 없으면 기다린다.']},
+'04-2':{w:'판째로 오븐에 넣어 출력 중 생긴 응력을 푼다.',r:'오븐 1대, 한 번에 판 1장 (사람 없음)',
+ v:[['열처리 시간','4시간 (가열 1시간 · 유지 2시간 · 냉각 1시간)','u',''],['대기 순서','긴급 주문이 먼저, 그다음은 온 순서','r',''],['공정 사이 이동','12분','n','C-1']],
+ k:'오븐 가동률, 오븐 앞 대기 시간',x:'I',
+ q:['오븐 1대가 판 1장씩 4시간이면 24시간 돌려도 하루 6장이 한계다. 오퍼레이터를 늘리면(실험 A) 다음 병목이 될 수 있다.',
+    '넣고 빼는 데 사람이 필요 없다고 두었다. 그래도 밤에 판을 오븐까지 옮기는 일은 누가 하는지 정해야 한다 (C-1 · C-3).']},
+'04-3':{w:'와이어 컷으로 판에서 부품을 떼어 낸다. 여기서 판이 주문별 묶음으로 갈라진다.',r:'와이어 컷 1대 (사람 없음)',
+ v:[['와이어 컷 시간','판 하나에 2시간, 판 크기와 상관없음','u','근거 식은 판 넓이 ÷ 분당 500mm²'],['공정 사이 이동','12분','n','C-1']],
+ k:'와이어 컷 가동률',x:'',
+ q:['근거 식(판 넓이 ÷ 분당 500mm²)대로 계산하면 S400 4시간, S450 6시간 45분, S600 14시간 5분, S800 21시간 20분이다. 가장 작은 판도 지금 값의 2배다. 식을 쓸지 2시간을 쓸지 정해야 한다.',
+    '이 공정부터 흐르는 단위가 판에서 주문별 묶음으로 바뀐다. 뒤 공정의 시간은 묶음이나 부품 기준이다.']},
+'04-4':{w:'작업자가 손으로 서포트를 떼어 낸다. HIP가 필요한 주문은 04-5로, 아니면 04-6으로 간다.',r:'후처리 작업자 (장비 없음)',
+ v:[['서포트 제거 시간','부품 하나에 24분. 부품 형상이 있으면 오버행 면적 100cm²당 24분','n',''],['공정 사이 이동','12분','n','C-1']],
+ k:'후처리 작업자 이용률',x:'',
+ q:['부품마다 24분이면 부품 20개 묶음은 8시간이다. 후처리 작업자 2명이 분말 털기 · 재작업 · 포장도 맡으므로 양산형 주문이 오면 여기가 막힐 수 있다.']},
+'04-5':{w:'HIP가 필요한 주문만 고온 · 고압으로 눌러 내부 기공을 없앤다.',r:'HIP 장비 1대, 한 번에 한 묶음 (또는 외주)',
+ v:[['HIP 시간','묶음마다 4시간 (넣기부터 꺼내기까지)','n',''],['외주 기간','값 없음','n',''],['공정 사이 이동','12분','n','C-1']],
+ k:'HIP 앞 대기 시간, HIP 주문의 리드타임',x:'G',
+ q:['HIP는 링크솔루션 장비 목록에 없어 실제로는 외주일 수 있다. 직접 하는 경우와 외주를 둘 다 그려 두었다.']},
+'04-6':{w:'모든 묶음의 표면을 다듬는다. 재작업에서 손본 부품도 다시 온다.',r:'표면 처리 장비 1대 (지금은 사람 없이 돈다)',
+ v:[['표면 처리 시간','묶음마다 1시간 30분','n',''],['공정 사이 이동','12분','n','C-1']],
+ k:'표면 처리 장비 가동률',x:'',
+ q:['실제로는 사람이 블라스팅 캐비닛에서 하는 일인데 지금은 사람 없이 돈다. 후처리 작업자를 붙이면 작업자 부담이 더 커진다.',
+    '명세서의 표면 처리 종류와 "없음"을 아직 반영하지 않아 모든 묶음이 거친다.',
+    '묶음마다 1시간 30분이면 24시간 돌려도 하루 16묶음이 한계다.']},
+'05-1':{w:'검사자가 부품을 하나씩 눈으로 본다. 일반 주문은 여기서 검사가 끝난다.',r:'검사자 1명 (05-2와 같은 사람)',
+ v:[['외관 검사 시간','부품마다 보통 20초, 빠르면 16초, 늦으면 1분 20초','u',''],['외관 불량 검출','불량 4개 중 3개를 찾는다','s','사람 눈 검사의 오류율 20~30%']],
+ k:'검사자 이용률, 못 찾은 불량 수',x:'',
+ q:['불량률이 기본 0이라 검출률은 지금 결과에 영향이 없다. 불량률을 넣어야 의미가 생긴다 (05-4).',
+    '못 찾은 불량은 그대로 출하된다. 납기 지표에는 잡히지 않는 품질 손실이라 따로 세어야 한다.']},
+'05-2':{w:'치수 · CT 주문만 측정 팔로 핵심 치수 3~5개를 잰다.',r:'검사자 1명 (05-1과 같은 사람), 측정 팔',
+ v:[['준비와 리포트','묶음마다 3분','u',''],['치수 측정','부품마다 보통 1분 30초, 빠르면 1분, 늦으면 2분 30초','u',''],['치수 불량 검출','잰 치수의 불량은 다 찾는다','u','']],
+ k:'검사자 이용률',x:'',
+ q:['외관에서 걸린 부품은 치수를 재지 않고 건너뛴다.','검사자 1명이 외관과 치수를 모두 맡는다. 부품 수가 많은 주문이 몰리면 검사 앞에 줄이 생긴다.']},
+'05-3':{w:'CT 주문을 외부 업체에 보내 내부 기공 · 균열을 검사한다.',r:'외부 CT 업체',
+ v:[['외주 CT 기간','7~9일','n','보내고 받는 운송 기간이 들어 있는지 확인 필요']],
+ k:'CT 주문의 리드타임 · 정시 납기율',x:'F',
+ q:['보통 납기 10일 중 7~9일을 외주가 쓴다. 나머지 공정이 1~3일 안에 끝나야 제때 나간다.']},
+'05-4':{w:'검사 결과로 묶음에서 불량 부품을 떼어 내 재작업이나 폐기로 보낸다.',r:'없음 (판정), 묶음 대기 자리',
+ v:[['불량률','기본 0','d','기능을 꺼 둔 값이다'],['결함 종류별 비율','값 없음','d',''],['고칠 수 있는 결함','표면 결함, 서포트 자국 · 돌기, 치수 초과','r','']],
+ k:'불량률, 재작업률',x:'',
+ q:['재작업 부품이 돌아올 때까지 합격한 부품도 묶음째 기다린다. 부분 출하를 허용한 주문이면 합격품을 먼저 보낼지 정해야 한다.']},
+'05-5':{w:'결함 종류에 따라 손보기 · 연마 · CNC 가공으로 고친 뒤 다시 검사를 받는다.',r:'후처리 작업자, CNC',
+ v:[['재작업 시간 (손보기 · 연마 · CNC)','값 없음','d',''],['CNC 대수','값 없음','d','']],
+ k:'재작업률, 재작업 횟수',x:'',
+ q:['재작업 횟수에 한도가 없다. 같은 부품이 계속 불합격하면 끝없이 돈다. 몇 번 뒤에 폐기할지 정해야 한다.']},
+'05-6':{w:'고칠 수 없는 불량 부품을 버리고, 버린 수만큼 다시 출력하게 한다.',r:'폐기장',
+ v:[['재출력 주문의 납기','처음 납기 그대로','r','가정 (03-7과 같다)']],
+ k:'폐기 수',x:'C',
+ q:['검사까지 끝낸 뒤 버리는 부품은 출력부터 후처리까지의 시간을 모두 잃는다. 03-7보다 손실이 크다.']},
+'06-1':{w:'검사를 통과한 묶음을 주문 단위로 모은다. 부분 출하를 허용한 주문은 모인 묶음부터 보낸다.',r:'완제품 보관 구역, 출하 대기 자리 (주문 하나가 칸 하나)',
+ v:[['출하 대기 칸 수','값 없음','d',''],['부분 출하 허용 비율','값 없음','d','01-2 출하 조건']],
+ k:'출하 대기 시간',x:'',
+ q:['주문이 나뉘어 여러 판에서 찍히면(02-3) 가장 늦은 묶음이 주문 전체의 출하를 정한다.']},
+'06-2':{w:'지시서와 실물을 맞춰 보고 방청 · 완충 포장을 한 뒤 서류를 넣고 라벨을 붙인다.',r:'후처리 작업자',
+ v:[['포장 시간','한 번에 48초 + 부품마다 19초','u',''],['큰 묶음 기준 · 팔레트 고정 시간','값 없음','n','']],
+ k:'후처리 작업자 이용률',x:'',
+ q:['부품 20개 묶음이면 48초 + 20 × 19초 = 7분 8초다. 서포트 제거(8시간)에 견주면 작다.']},
+'06-3':{w:'운송 방법을 정해 인계하고 출하 시각을 기록한 뒤 주문을 끝낸다.',r:'출하 구역, 운송 업체',
+ v:[['출하 시각','원래 설정은 포장이 끝나는 순간','r',''],['운송 방법 비율 · 픽업 시각 · 상차 시간','값 없음','n','']],
+ k:'리드타임',x:'',
+ q:['택배가 하루 한 번이면 픽업 직후에 포장이 끝난 주문은 하루를 더 기다린다. 납기 판정(06-4)을 바꿀 수 있는 크기다.']},
+'06-4':{w:'출하 시각을 납기와 견주어 제때인지 판정하고, 실적을 모은다.',r:'없음 (판정 · 집계)',
+ v:[['판정 기준','출하 시각이 납기보다 늦으면 지각','r',''],['허용 범위','값 없음','d','하루쯤 늦는 것을 허용할지']],
+ k:'정시 납기율, 평균 지각 시간, 평균 리드타임',x:'ABCF',
+ q:['지각한 주문마다 원인(재출력 · 재작업 · 외부 CT)을 남겨 두면 어느 개선안이 듣는지 가릴 수 있다.']},
+'C-1':{w:'공정과 공정 사이에서 판 · 묶음을 옮기는 규칙이다.',r:'옮길 수단 (지금은 따로 없음)',
+ v:[['공정 사이 이동 시간','12분 고정','n',''],['옮길 수단과 대수','값 없음','d','지금은 기다림 없이 옮겨진다'],['오퍼레이터가 걸어오는 시간','기본에서 빠져 있다','d','']],
+ k:'이동 대기 시간',x:'H',use:['03-7','04-1','04-2','04-3','04-4','04-5','04-6','06-2','06-3'],
+ q:['주문 하나가 03-6부터 06-3까지 가면 이동이 적어도 7번이다 (HIP를 거치면 8번). 12분씩이면 이동만 1시간 24분이다.',
+    '옮길 수단을 두지 않으면 밤에도 판이 저절로 옮겨진다. 사람이나 AMR을 붙이면 근무 시간(C-3)과 엮인다.']},
+'C-2':{w:'공정 앞에서 기다리는 자리와 줄 서는 순서를 정하는 규칙이다.',r:'공정 앞 대기 자리',
+ v:[['대기 자리 수','제한 없음','r','기본 설정'],['대기 순서','긴급 주문이 먼저, 그다음은 온 순서','r',''],['출하 대기 칸 수','값 없음','d','06-1']],
+ k:'공정별 대기 시간 · 대기 줄 길이',x:'',use:['03-6','04-2','05-4','06-1','06-3'],
+ q:['자리 수에 제한이 없으면 막힘이 앞 공정으로 번지지 않는다. 실제 공장은 바닥 면적이 한정되어 있어 결과가 낙관적으로 나올 수 있다.']},
+'C-3':{w:'사람이 일하는 시간을 정하는 규칙이다. 사람 없이 도는 작업은 시각과 상관없이 계속된다.',r:'오퍼레이터, 후처리 작업자, 검사자',
+ v:[['하루 근무 시간','값 없음','d','개선안 손계산은 8시간을 가정했다'],['휴일','값 없음','d',''],['근무가 끝날 때 하던 일','값 없음','d','끝까지 할지 미룰지'],
+    ['사람 없이 도는 작업','예열 · 출력 · 냉각 · 열처리 · 와이어 컷 · 표면 처리','r','']],
+ k:'자원 이용률 (근무 시간 기준)',x:'A',use:['03-2','03-6','04-1','04-4','05-1','05-2','05-5','06-2'],
+ q:['하루 8시간 근무면 사람이 필요한 일은 하루의 3분의 2 동안 멈춘다. 그 시간에 끝난 판은 평균 8시간을 기다린다.',
+    '주문은 밤낮없이 들어오지만(01-1) 납기는 날짜로 센다. 휴일을 넣으면 납기 10일 중 일할 수 있는 날이 줄어든다.']},
+'C-4':{w:'작업 시간을 어떤 분포에서 뽑는지 정하는 규칙이다.',r:'없음 (규칙)',
+ v:[['값 하나로 적힌 시간','그 값 그대로 (고정)','r',''],['세 값으로 적힌 시간','삼각분포 (빠르면 · 보통 · 늦으면)','d','가정. 분포 모양은 흐름도에 없다'],['주문 간격','지수분포','u','01-1']],
+ k:'공정별 평균 처리 시간',x:'',use:['01-2','03-2','04-1','05-1','05-2'],
+ q:['세 값 가운데 "보통"은 가장 자주 나오는 값이지 평균이 아니다. 늦는 쪽이 길면 평균이 훨씬 커진다. 분말 털기는 보통 30분이지만 삼각분포 평균은 2시간 2분 30초다.',
+    '고정값으로 둔 시간(판 설치 20분, 판 꺼내기 1시간, 열처리 4시간)도 실제로는 흩어진다. 흩어짐을 넣으면 대기 시간이 늘어난다.']},
+'C-5':{w:'장비 고장과 정기 점검을 다루는 규칙이다.',r:'프린터와 후처리 장비',
+ v:[['고장 간격','값 없음','d',''],['수리 시간','값 없음','d',''],['정기 점검','프린터 청소: 판 3장마다 30분','u','03-2']],
+ k:'장비 가용률',x:'',use:['03-2','03-3'],
+ q:['고장 값이 없어 지금은 장비가 한 번도 멈추지 않는다. 1대뿐인 오븐 · 와이어 컷 · HIP가 멈추면 뒤 공정이 모두 서므로 영향이 크다.',
+    '수리를 누가 하는지, 근무 시간 밖에 난 고장은 언제 고치는지도 정해야 한다 (C-3).']},
+'C-6':{w:'쓰면 줄어드는 자재를 다시 채우는 규칙이다.',r:'분말 보관실',
+ v:[['금속 분말','소재별 재고. 100kg 아래면 발주, 6시간 뒤 500kg까지','n','03-1'],['아르곤 · 빌드 판 · 포장재','재고를 세지 않는다','d','모자라지 않는다고 가정']],
+ k:'품절 대기 시간, 평균 재고량',x:'E',use:['03-1','04-1'],
+ q:['빌드 판은 와이어 컷(04-3) 뒤 다시 갈아서 쓴다. 판 수가 한정되어 있다면 판이 돌아올 때까지 출력을 시작하지 못한다.']}
+};
+
+const INFO={};
+[...STAGES,COMMON].forEach(s=>s.steps.forEach(([id,name,d])=>{INFO[id]={id,name,d,stage:s}}));
+const MAIN=STAGES.flatMap(s=>s.steps.map(x=>x[0])), CS=COMMON.steps.map(x=>x[0]);
+const ord=id=>MAIN.indexOf(id);
+const EDGES=[];
+const addE=(from,to,note)=>{const e=EDGES.find(x=>x.from===from&&x.to===to);if(e){if(!e.note&&note)e.note=note}else EDGES.push({from,to,note:note||'',back:ord(to)<ord(from)})};
+Object.entries(LINKS).forEach(([pg,L])=>{if(CH[pg])return;L.h.forEach(([,,,,ts,k,note])=>ts.forEach(t=>k==='o'?addE(pg,t,note):addE(t,pg,note)))});
+Object.entries(CH).forEach(([pg,c])=>c.nodes.forEach(n=>{if(n.go)[].concat(n.go).forEach(t=>n.in?addE(t,pg,n.note):addE(pg,t,n.note))}));
+const $=id=>document.getElementById(id);
+const href=id=>'#s'+id.toLowerCase();
+
+function chartSVG(pg,c){
+  const CW=c.cw||380,RH=c.rh||170,M=50,TOP=24,W=M*2+c.cols*CW;
+  const N={};
+  c.nodes.forEach(n=>{
+    n.x=M+n.c*CW+CW/2;n.y=TOP+n.r*RH+RH/2;
+    n.mt=n.t.split('\n');n.st=n.s?n.s.split('\n'):[];
+    if(n.k==='d'){n.w=n.w||(n.mt.length>2?400:360);n.h=n.mt.length>2?140:100}
+    else if(n.k==='o'){n.w=n.w||320;n.h=34+24*n.mt.length+19*n.st.length}
+    else{n.w=n.w||320;n.h=28+24*n.mt.length+19*n.st.length}
+    N[n.id]=n;
+  });
+  const anc=(n,s)=>s==='t'?[n.x,n.y-n.h/2]:s==='b'?[n.x,n.y+n.h/2]:s==='l'?[n.x-n.w/2,n.y]:[n.x+n.w/2,n.y];
+  const V=s=>s==='t'||s==='b';
+  let es='',ls='';
+  c.edges.forEach(([a,b,lab,o={}])=>{
+    const A=N[a],B=N[b];if(!A||!B)return;
+    let fs=o.fs,ts=o.ts;
+    if(!fs){if(A.r===B.r){fs=B.c>A.c?'r':'l';ts=B.c>A.c?'l':'r'}else{fs='b';ts='t'}}
+    const p0=anc(A,fs),p1=anc(B,ts);let pts;
+    if(o.ch!=null){const X=p0[0]+o.ch;
+      if(V(ts)){const Y=p1[1]+(o.my!=null?o.my:(ts==='t'?-18:18));pts=[p0,[X,p0[1]],[X,Y],[p1[0],Y],p1]}
+      else pts=[p0,[X,p0[1]],[X,p1[1]],p1];}
+    else if(V(fs)&&V(ts)){
+      if(p0[0]===p1[0]&&p1[1]>p0[1])pts=[p0,p1];
+      else{const my=o.my!=null?p1[1]+o.my:(p1[1]<=p0[1]?p1[1]-(B.k==='d'?16:20):(p0[1]+p1[1])/2);pts=[p0,[p0[0],my],[p1[0],my],p1]}}
+    else if(V(fs))pts=[p0,[p0[0],p1[1]],p1];
+    else if(V(ts))pts=[p0,[p1[0],p0[1]],p1];
+    else{const mx=(p0[0]+p1[0])/2;pts=p0[1]===p1[1]?[p0,p1]:[p0,[mx,p0[1]],[mx,p1[1]],p1]}
+    es+=`<path class="el${o.d?' d':''}" marker-end="url(#ar-${pg})" d="M${pts.map(p=>p.map(v=>Math.round(v*10)/10).join(',')).join('L')}"/>`;
+    if(lab){let x,y,an='start';
+      if(o.lp==='m'){x=(pts[1][0]+pts[2][0])/2;y=pts[1][1]-8;an='middle'}
+      else{const[q0,q1]=pts;
+        if(q1[1]>q0[1]){y=q0[1]+20;if(o.ls==='l'){x=q0[0]-9;an='end'}else x=q0[0]+9}
+        else if(q1[1]<q0[1]){y=q0[1]-10;x=q0[0]+9}
+        else if(q1[0]>q0[0]){x=q0[0]+10;y=q0[1]-9}
+        else{x=q0[0]-10;y=q0[1]-9;an='end'}}
+      ls+=`<text class="lab" x="${x}" y="${y}" text-anchor="${an}">${esc(lab)}</text>`;}
+  });
+  const shape=n=>{const l=n.x-n.w/2,t=n.y-n.h/2,cl=`sh${n.d?' d':''}`;
+    if(n.k==='d')return `<polygon class="${cl}" points="${n.x},${t} ${n.x+n.w/2},${n.y} ${n.x},${n.y+n.h/2} ${l},${n.y}"/>`;
+    if(n.k==='o')return `<ellipse class="${cl}" cx="${n.x}" cy="${n.y}" rx="${n.w/2}" ry="${n.h/2}"/>`;
+    return `<rect class="${cl}" x="${l}" y="${t}" width="${n.w}" height="${n.h}"/>`;};
+  const text=n=>{const tot=24*n.mt.length+19*n.st.length+(n.st.length?2:0);let y=n.y-tot/2+18,h='';
+    n.mt.forEach((ln,i)=>{h+=`<text class="mt" x="${n.x}" y="${y+i*24}">${esc(ln)}</text>`});
+    const y2=y+(n.mt.length-1)*24+22;n.st.forEach((ln,i)=>{h+=`<text class="st" x="${n.x}" y="${y2+i*19}">${esc(ln)}</text>`});return h};
+  const nodes=c.nodes.map(n=>{
+    if(!n.go)return `<g class="n">${shape(n)}${text(n)}</g>`;
+    const ts=[].concat(n.go),back=ts.some(t=>n.in?ord(t)>ord(pg):ord(t)<ord(pg));
+    const label=ts.map(t=>`${t} ${INFO[t].name}`).join(', ')+(n.in?'에서 들어옴':'(으)로 이동');
+    const bdg=back?`<g class="bdg"><rect x="${n.x+n.w/2-96}" y="${n.y-n.h/2-12}" width="88" height="20" rx="3"/><text x="${n.x+n.w/2-52}" y="${n.y-n.h/2+3}">↩ ${n.in?'되돌아옴':'되돌아감'}</text></g>`:'';
+    return `<g class="n go${back?' back':''}" data-t="${ts.join(',')}" data-k="${n.in?'i':'o'}" tabindex="0" role="link" aria-label="${esc(label)}"><title>${esc(label)}</title>${shape(n)}${text(n)}${bdg}</g>`;
+  }).join('');
+  /* 메모 상자 */
+  let ny=TOP+c.rows*RH+16,nh='';const nx=20+28;let yy=ny+40;
+  (c.notes||[]).forEach(it=>{
+    if(typeof it==='string'){nh+=`<text class="nt" x="${nx}" y="${yy}">${esc(it)}</text>`;yy+=30}
+    else if(it.m){nh+=`<text class="nt m" x="${nx}" y="${yy}">${esc(it.m)}</text>`;yy+=28}
+    else if(it.row){const xs=c.nx||[0,260,460,760];it.row.forEach((v,i)=>{nh+=`<text class="nt" x="${nx+40+xs[i]}" y="${yy}">${esc(v)}</text>`});yy+=28}
+  });
+  const nbH=(c.notes&&c.notes.length)?(yy-ny-10):0;
+  const H=nbH?ny+nbH+20:TOP+c.rows*RH+10;
+  const nbox=nbH?`<rect class="nbox" x="20" y="${ny}" width="${W-40}" height="${nbH}"/>`:'';
+  return `<svg class="fc" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(pg)} 세부 flowchart"><defs><marker id="ar-${pg}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#111"/></marker></defs><rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>${es}${nodes}${ls}${nbox}${nh}</svg>`;
+}
+function show(){
+  const hash=location.hash.slice(1).toLowerCase();
+  const imp=hash==='improve'||hash.startsWith('improve-');
+  document.body.classList.toggle('in-improve',imp);
+  if(imp){document.body.classList.remove('in-detail','in-inputs');showImprove(IP.includes(hash)?hash:'improve');return}
+  const inp=hash==='inputs';
+  document.body.classList.toggle('in-inputs',inp);
+  if(inp){document.body.classList.remove('in-detail');document.title='입력값 · 근거 목록 · 공정 흐름도';window.scrollTo(0,0);return}
+  const key=hash.startsWith('s')?Object.keys(INFO).find(k=>k.toLowerCase()===hash.slice(1)):null;
+  document.body.classList.toggle('in-detail',!!key);
+  if(!key){document.title='공정 흐름도';return}
+  const cur=INFO[key],s=cur.stage;
+  document.title=`${cur.id} ${cur.name} · 공정 흐름도`;
+  $('crumb').innerHTML=`전체 흐름도 › ${esc(s.n)} ${esc(s.ko)} › <b>${esc(cur.id)}</b>`;
+  $('dTitle').textContent=`${cur.id} ${cur.name}`;
+  $('dSub').textContent=`${s.n} ${s.ko} · ${s.en}`;
+  $('mini').innerHTML=`<h2>${esc(s.n)} ${esc(s.ko)}</h2><p class="en">${esc(s.en)}</p><ol>${s.steps.map(([id,name,d])=>`<li><a class="${d?'d':''}" href="${href(id)}"${id===cur.id?' aria-current="page"':''}>${esc(id)} ${esc(name)}</a></li>`).join('')}</ol>`;
+  const f=$('flow'),im=IMG[cur.id];
+  f.classList.toggle('has',!!im);
+  const chip=(id,e,dir)=>`<a class="chip${e.back?' back':''}" href="${href(id)}">${esc(id)} ${esc(INFO[id].name)}${e.note?` <small>${esc(e.note)}</small>`:''}${e.back?`<em>${dir==='in'?'되돌아옴':'되돌아감'}</em>`:''}</a>`;
+  const ins=EDGES.filter(e=>e.to===cur.id),outs=EDGES.filter(e=>e.from===cur.id);
+  const conn=`<div class="conn"><div><h3>들어오는 곳</h3><div class="chips">${ins.length?ins.map(e=>chip(e.from,e,'in')).join(''):'<span class="none">없음 (시뮬레이션 시작)</span>'}</div></div><div><h3>나가는 곳</h3><div class="chips">${outs.length?outs.map(e=>chip(e.to,e,'out')).join(''):'<span class="none">없음 (주문 종료)</span>'}</div></div></div>`;
+  const m=META[cur.id],isC=s===COMMON;
+  const useChips=isC&&m&&m.use?`<div class="conn"><div><h3>이 규칙을 쓰는 공정</h3><div class="chips">${m.use.map(id=>`<a class="chip" href="${href(id)}">${esc(id)} ${esc(INFO[id].name)}</a>`).join('')}</div></div></div>`:'';
+  const xl=m&&m.x?[...m.x].map(k=>`<a class="lk" href="#improve-${k.toLowerCase()}">${k} ${esc(XN[k])}</a>`).join(''):'';
+  const hh=HOT[cur.id],hl=hh?hotLv(hh):0;
+  const flag=hl?`<div class="hotflag"><b class="hb h${hl}">개선 필요 · ${HLV[hl]}</b><strong>${hotMeasured(hh)?`${hh.v}${esc(hh.unit)} (목표 ${hh.t}${esc(hh.unit)})`:esc(hh.sig)}</strong><span>${esc(hh.why)}</span>${hh.x?`<a class="lk" href="#improve-${hh.x.toLowerCase()}">개선 실험 ${hh.x}</a>`:''}</div>`:'';
+  $('mTop').innerHTML=m?`${flag}<div class="glance"><div><small>하는 일</small>${esc(m.w)}</div><div><small>쓰는 자원</small>${esc(m.r)}</div><div><small>여기서 재는 지표</small>${esc(m.k)}</div><div><small>관련 개선 실험</small>${xl||'<span class="none">없음</span>'}</div></div>`:'';
+  $('mBot').innerHTML=m?`<section class="mb"><h2>입력값과 근거</h2><div class="tw"><table class="tbl"><thead><tr><th>값</th><th>지금 설정</th><th>근거 상태</th><th>비고</th></tr></thead><tbody>${m.v.map(([n,v,st,nt])=>`<tr><td><b>${esc(n)}</b></td><td>${esc(v)}</td><td><span class="stt ${st}" title="${esc(ST[st][1])}">${ST[st][0]}</span></td><td>${esc(nt||'')}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0"><a href="#inputs">입력값 · 근거 목록</a>에서 전 공정의 값을 한 표로 볼 수 있다.</p>${m.q&&m.q.length?`<h2>고민한 점 · 정해야 할 것</h2><ul class="ql">${m.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</section>`:'';
+  const L=LINKS[cur.id];
+  const hs=L?L.h.map(([x1,y1,x2,y2,ts,k,note,shape])=>{
+    const[W,H]=L.s,st=`left:${x1/W*100}%;top:${y1/H*100}%;width:${(x2-x1)/W*100}%;height:${(y2-y1)/H*100}%`;
+    const back=ts.some(t=>k==='o'?ord(t)<ord(cur.id):ord(t)>ord(cur.id));
+    const label=ts.map(t=>`${t} ${INFO[t].name}`).join(', ')+(k==='o'?'(으)로 이동':'에서 들어옴');
+    const cls=`hs${back?' back':''}${k==='i'?' in':''}${shape==='r'?' r':''}`;
+    return ts.length===1?`<a class="${cls}" style="${st}" href="${href(ts[0])}" title="${esc(label)}" aria-label="${esc(label)}"></a>`
+      :`<button type="button" class="${cls}" style="${st}" data-t="${ts.join(',')}" data-k="${k}" title="${esc(label)}" aria-label="${esc(label)}"></button>`;
+  }).join(''):'';
+  const ch=CH[cur.id];
+  if(ch){f.classList.add('has');
+    f.innerHTML=`<div class="tools"><span>${isC?'여러 공정이 함께 쓰는 규칙입니다. 점선은 기본 설정에서 꺼져 있거나 아직 정하지 않은 부분입니다.':'타원을 누르면 그 공정으로 이동합니다. <b>주황색</b>은 되돌아가는 흐름입니다.'}</span></div>${ch.fixes||ch.adds?`<div class="fix">${ch.fixes?`<h3>이 흐름도에서 고친 점</h3><ul>${ch.fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ch.adds?`<h3${ch.fixes?' style="margin-top:12px"':''}>더 붙인 단계</h3><ul>${ch.adds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:''}${isC?useChips:conn}<div class="imgbox"><div class="fcwrap">${chartSVG(cur.id,ch)}</div></div>${im?`<details class="orig"><summary>${ch.fixes?'고치기 전 이미지 보기':'원래 이미지 보기'}</summary><div class="ob"><img src="img/${esc(cur.id)}.png" width="${Math.round(im[0]*FIT)}" height="${Math.round(im[1]*FIT)}" alt="${esc(cur.id)} 고치기 전 흐름도" loading="lazy"></div></details>`:''}`;
+  }else
+  f.innerHTML=im
+    ?`<div class="tools"><span>테두리가 있는 곳을 누르면 그 공정으로 이동합니다. <b>주황색 점선</b>은 되돌아가는 흐름입니다. 빈 곳을 누르면 원본 크기로 봅니다.</span><button class="zbtn" type="button" aria-pressed="false">원본 크기로 보기</button></div>${conn}<div class="imgbox"><div class="stage"><img src="img/${esc(cur.id)}.png" width="${Math.round(im[0]*FIT)}" height="${Math.round(im[1]*FIT)}" data-w="${im[0]}" data-h="${im[1]}" alt="${esc(cur.id)} ${esc(cur.name)} 세부 flowchart">${hs}</div></div>`
+    :`<div class="ph"><strong>세부 flowchart 준비 중</strong><span>${esc(cur.id)} ${esc(cur.name)}의 세부 흐름이 이 자리에 들어갑니다.</span></div>`;
+  const list=s===COMMON?CS:MAIN,k=list.indexOf(cur.id),p=list[k-1],n=list[k+1];
+  $('pn').innerHTML=(p?`<a href="${href(p)}"><small>← 이전 공정</small>${esc(p)} ${esc(INFO[p].name)}</a>`:'')+(n?`<a class="nx" href="${href(n)}"><small>다음 공정 →</small>${esc(n)} ${esc(INFO[n].name)}</a>`:'');
+  window.scrollTo(0,0);
+}
+function toggleZoom(px,py){
+  const b=$('flow').querySelector('.imgbox'),btn=$('flow').querySelector('.zbtn');if(!b)return;
+  const img=b.querySelector('img'),z=b.classList.toggle('zoom');
+  if(z){img.style.width=img.dataset.w+'px';img.style.height=img.dataset.h+'px'}else{img.style.width='';img.style.height=''}
+  btn.textContent=z?'화면에 맞추기':'원본 크기로 보기';btn.setAttribute('aria-pressed',z);
+  if(z){const W=+img.dataset.w,H=+img.dataset.h;b.scrollLeft=W*(px??.5)-b.clientWidth/2;b.scrollTop=H*(py??0)-(py==null?0:b.clientHeight/2)}
+}
+const closePop=()=>{const p=$('flow').querySelector('.pop');if(p)p.remove()};
+$('flow').addEventListener('click',e=>{
+  if(e.target.closest('.zbtn'))return toggleZoom();
+  if(e.target.closest('.pop'))return;
+  const gn=e.target.closest('.fc .n.go');
+  if(gn){const ts=gn.dataset.t.split(',');closePop();
+    if(ts.length===1){go(ts[0]);return}
+    const fr=$('flow').getBoundingClientRect(),r=gn.getBoundingClientRect();
+    const p=document.createElement('div');p.className='pop';p.dataset.for=gn.dataset.t;
+    p.style.left=(r.left-fr.left)+'px';p.style.top=(r.bottom-fr.top+4)+'px';
+    p.innerHTML=`<p>${gn.dataset.k==='o'?'어디로 갈까요?':'어디에서 들어오나요?'}</p>`+ts.map(t=>`<a href="${href(t)}">${esc(t)} ${esc(INFO[t].name)}</a>`).join('');
+    $('flow').appendChild(p);p.querySelector('a').focus();return;}
+  const hb=e.target.closest('button.hs');
+  if(hb){
+    const open=$('flow').querySelector('.pop');closePop();if(open&&open.dataset.for===hb.dataset.t)return;
+    const p=document.createElement('div');p.className='pop';p.dataset.for=hb.dataset.t;
+    p.style.left=hb.style.left;p.style.top=`calc(${hb.style.top} + ${hb.style.height})`;
+    p.innerHTML=`<p>${hb.dataset.k==='o'?'어디로 갈까요?':'어디에서 들어오나요?'}</p>`+hb.dataset.t.split(',').map(t=>`<a href="${href(t)}">${esc(t)} ${esc(INFO[t].name)}</a>`).join('');
+    hb.parentNode.appendChild(p);p.querySelector('a').focus();return;
+  }
+  if(e.target.closest('a.hs'))return;
+  closePop();
+  const img=e.target.closest('.imgbox img');if(!img)return;
+  const r=img.getBoundingClientRect();
+  toggleZoom((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+});
+$('flow').addEventListener('keydown',e=>{const gn=e.target.closest('.fc .n.go');if(gn&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gn.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+{const items=Object.entries(HOT).map(([id,h])=>({id,h,lv:hotLv(h)})).sort((a,b)=>b.lv-a.lv||MAIN.indexOf(a.id)-MAIN.indexOf(b.id));
+const n=l=>items.filter(x=>x.lv===l).length,meas=items.filter(x=>hotMeasured(x.h)).length;
+$('heatKey').innerHTML=[3,2,1].map(l=>`<span class="hk"><b class="hb h${l}">${HLV[l]}</b>${n(l)}곳</span>`).join('')+(n(0)?`<span class="hk"><b class="hb h0">충족</b>${n(0)}곳</span>`:'');
+$('heatBasis').textContent=meas===items.length?'실험 결과와 목표를 견주어 매겼다.':meas?`${meas}곳은 실험 결과로, 나머지는 손계산으로 매겼다.`:'아직 실험 결과가 없어 손계산으로 매긴 예상 심각도다.';
+$('hotCards').innerHTML=items.map(({id,h,lv})=>{const m=hotMeasured(h),gap=m?Math.round(hotGap(h)*10)/10:0;
+  return `<article class="hc h${lv}"><div class="hd"><b class="hb h${lv}">${HLV[lv]}</b><span class="bs">${m?'실험 결과':'손계산'}</span></div>
+  <h3><a href="${href(id)}">${esc(id)} ${esc(INFO[id].name)}</a></h3>
+  <div class="big">${m?`${h.v}${esc(h.unit)} <small>목표 ${h.t}${esc(h.unit)}${gap>0?`, ${gap}${h.unit==='%'?'%p':'%'} ${h.dir==='up'?'모자람':'넘음'}`:', 충족'}</small>`:esc(h.sig)}</div>
+  <p>${esc(h.why)}</p>
+  <dl><div><dt>볼 KPI</dt><dd>${esc(h.kpi)}</dd></div><div><dt>목표</dt><dd>${h.t!=null?h.t+esc(h.unit):'미정'}</dd></div><div><dt>실험 값</dt><dd>${h.v!=null?h.v+esc(h.unit):'실험 전'}</dd></div></dl>
+  <div class="ft">${h.x?`<a class="lk" href="#improve-${h.x.toLowerCase()}">개선 실험 ${h.x} · ${esc(XN[h.x])}</a>`:`<a class="lk" href="#inputs">값의 근거부터 확인</a>`}</div></article>`}).join('');
+$('heatBtn').addEventListener('click',e=>{const off=$('home').classList.toggle('heat-off');e.currentTarget.setAttribute('aria-pressed',!off);e.currentTarget.textContent=off?'표시 켜기':'표시 끄기'});}
+document.querySelector('.heat a[data-scroll]').addEventListener('click',e=>{e.preventDefault();$('hot').scrollIntoView({behavior:'smooth',block:'start'})});
+{const all=[];[...STAGES,COMMON].forEach(st=>st.steps.forEach(([id])=>{(META[id]?META[id].v:[]).forEach(v=>all.push({id,st,v}))}));
+const cnt={};all.forEach(x=>cnt[x.v[2]]=(cnt[x.v[2]]||0)+1);
+$('inStats').innerHTML=`<div class="stat"><b>${all.length}개</b><span>값과 규칙</span></div>`+Object.keys(ST).map(k=>`<div class="stat"><b>${cnt[k]||0}개</b><span>${ST[k][0]}</span></div>`).join('');
+$('inLeg').innerHTML=Object.keys(ST).map(k=>`<div><span class="stt ${k}">${ST[k][0]}</span><span>${ST[k][1]}</span></div>`).join('');
+$('inFilt').innerHTML=`<button type="button" data-f="" aria-pressed="true">전체 ${all.length}</button>`+Object.keys(ST).map(k=>`<button type="button" data-f="${k}" aria-pressed="false">${ST[k][0]} ${cnt[k]||0}</button>`).join('');
+let h='',last=null;all.forEach(({id,st,v})=>{if(st!==last){h+=`<tr class="grp" data-g="${st.n}"><td colspan="5">${esc(st.n)} ${esc(st.ko)}</td></tr>`;last=st}
+  h+=`<tr data-st="${v[2]}" data-g="${st.n}"><td><a class="lk" href="${href(id)}">${esc(id)}</a></td><td><b>${esc(v[0])}</b></td><td>${esc(v[1])}</td><td><span class="stt ${v[2]}">${ST[v[2]][0]}</span></td><td>${esc(v[3]||'')}</td></tr>`});
+const tb=$('inTbl').tBodies[0];tb.innerHTML=h;
+$('inFilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
+  $('inFilt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  tb.querySelectorAll('tr[data-st]').forEach(r=>r.hidden=!!f&&r.dataset.st!==f);
+  tb.querySelectorAll('tr.grp').forEach(g=>g.hidden=![...tb.querySelectorAll(`tr[data-st][data-g="${g.dataset.g}"]`)].some(r=>!r.hidden));});}
+
+const IPG=[...document.querySelectorAll('#improve .ipage')],IP=IPG.map(x=>x.dataset.p);
+function showImprove(pg){
+  const sec=$('improve'),cur=IPG.find(x=>x.dataset.p===pg);
+  sec.classList.toggle('hub',pg==='improve');
+  IPG.forEach(x=>x.classList.toggle('on',x===cur));
+  const nav=sec.querySelector('.inav');
+  nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')==='#'+pg){a.setAttribute('aria-current','page');if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=a.offsetLeft-nav.offsetLeft-nav.clientWidth/2+a.offsetWidth/2}else a.removeAttribute('aria-current')});
+  const t=cur.dataset.t;
+  document.title=t+' · 공정 흐름도';
+  $('ipCrumb').innerHTML=pg==='improve'?'<b>개선안 실험 설계</b>':`<a href="#improve">개선안 실험 설계</a> › <b>${esc(t)}</b>`;
+  const k=IP.indexOf(pg),p=IP[k-1],n=IP[k+1],tt=x=>IPG[IP.indexOf(x)].dataset.t;
+  $('ipPn').innerHTML=(p?`<a href="#${p}"><small>← 이전</small>${esc(tt(p))}</a>`:'')+(n?`<a class="nx" href="#${n}"><small>다음 →</small>${esc(tt(n))}</a>`:'');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+document.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('in-improve')){
+    if(document.getElementById('improve').classList.contains('hub'))return;
+    if(e.key==='Escape')location.hash='improve';
+    const b=e.key==='ArrowLeft'?$('ipPn').querySelector('a:not(.nx)'):e.key==='ArrowRight'?$('ipPn').querySelector('a.nx'):null;
+    if(b)location.hash=b.getAttribute('href').slice(1);
+    return;
+  }
+  if(!document.body.classList.contains('in-detail'))return;
+  if(e.key==='Escape'){if($('flow').querySelector('.pop'))return closePop();location.hash='overview'}
+  const a=e.key==='ArrowLeft'?$('pn').querySelector('a:not(.nx)'):e.key==='ArrowRight'?$('pn').querySelector('a.nx'):null;
+  if(a)location.hash=a.getAttribute('href').slice(1);
+});
+show();
+}
+</script>
+
+<style>
+/* 흐름도만 보이는 판 */
+#home .hl,#home .heat,#hot,#mTop,#mBot,#inputs,#improve,.fix,details.orig{display:none!important}
+.step.hot .box{fill:var(--bg)!important;stroke:var(--ink)!important;stroke-width:2.5px!important}
+.step.hot:hover .box,.step.hot:focus-visible .box{fill:var(--hov)!important}
+.step.hot>text{fill:var(--ink)!important;font-weight:400!important}
+.hbd{display:none!important}
+</style>
+<script>
+(function(){function g(){var h=location.hash.slice(1);if(h==='inputs'||h==='hot'||h.indexOf('improve')===0)location.replace('#overview')}g();addEventListener('hashchange',g)})();
+</script>
+</body>
+</html>
